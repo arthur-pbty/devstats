@@ -83,3 +83,42 @@ pub fn horizontales(lignes: &[(String, f64, String)]) -> Markup {
         }
     }
 }
+
+/// Carte de chaleur d'une année : une colonne par semaine (lundi en haut), 5 niveaux d'intensité.
+pub fn chaleur(jours: &[(chrono::NaiveDate, u32)], annee: i32) -> Markup {
+    use chrono::{Datelike, NaiveDate};
+    let Some(debut) = NaiveDate::from_ymd_opt(annee, 1, 1) else { return html! {} };
+    let origine = debut - chrono::Duration::days(debut.weekday().num_days_from_monday() as i64);
+    let max = jours.iter().filter(|(d, _)| d.year() == annee).map(|j| j.1).max().unwrap_or(0);
+    let niveau = |n: u32| if n == 0 || max == 0 { 0 } else { (((n as f64 / max as f64) * 4.0).ceil() as u32).clamp(1, 4) };
+    let (c, g, mx, my) = (12.0_f64, 3.0_f64, 30.0_f64, 20.0_f64);
+    let semaines = ((NaiveDate::from_ymd_opt(annee, 12, 31).unwrap_or(debut) - origine).num_days() / 7 + 1) as f64;
+    let w = mx + semaines * (c + g);
+    let h = my + 7.0 * (c + g);
+    let mut svg = format!(r#"<svg class="chaleur" viewBox="0 0 {w:.0} {h:.0}" role="img" aria-label="Contributions {annee}, jour par jour">"#);
+    for (i, j) in ["lun.", "mer.", "ven."].iter().enumerate() {
+        svg += &format!(r#"<text class="axe" x="{:.0}" y="{:.1}">{j}</text>"#, mx - 6.0, my + (2 * i) as f64 * (c + g) + c - 2.0);
+    }
+    for m in 1..=12u32 {
+        if let Some(d) = NaiveDate::from_ymd_opt(annee, m, 1) {
+            let x = mx + ((d - origine).num_days() / 7) as f64 * (c + g);
+            svg += &format!(r#"<text class="mois" x="{x:.0}" y="{:.0}">{}</text>"#, my - 7.0, super::composants::mois(m));
+        }
+    }
+    let mut d = debut;
+    while d.year() == annee {
+        let n = jours.iter().find(|(x, _)| *x == d).map(|j| j.1).unwrap_or(0);
+        let x = mx + ((d - origine).num_days() / 7) as f64 * (c + g);
+        let y = my + d.weekday().num_days_from_monday() as f64 * (c + g);
+        svg += &format!(r#"<rect class="niv{}" x="{x:.0}" y="{y:.0}" width="{c}" height="{c}" rx="2"><title>{} : {}</title></rect>"#, niveau(n), d.format("%d/%m/%Y"), super::composants::pluriel(n, "contribution", "contributions"));
+        d = d.succ_opt().unwrap_or(d);
+        if d.ordinal() == 1 { break; }
+    }
+    svg += "</svg>";
+    html! {
+        figure.figure.figure-chaleur {
+            div.defile-h { (PreEscaped(svg)) }
+            figcaption.legende-chaleur { "Moins " @for k in 0..5 { i class={"case niv" (k)} {} } " Plus" }
+        }
+    }
+}

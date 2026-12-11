@@ -6,14 +6,20 @@ pub mod graphiques;
 pub mod layout;
 pub mod limite_ip;
 pub mod mes_sites;
+pub mod profil;
 
+use crate::collecte::{self, FileCollecte, Refus};
+use crate::db::Db;
+use crate::http::{ErreurGh, Fetch};
+use crate::model::{EtatCollecte, Profil};
+use crate::stats::{Donnees, Periode};
 use axum::{
-    extract::Request,
-    http::{header, HeaderValue, StatusCode},
+    extract::{Path, Query, Request, State},
+    http::{header, HeaderMap, HeaderValue, StatusCode},
     middleware::{self, Next},
-    response::{Html, IntoResponse, Response},
-    routing::get,
-    Router,
+    response::{Html, IntoResponse, Redirect, Response},
+    routing::{get, post},
+    Json, Router,
 };
 use limite_ip::LimiteIp;
 use maud::html;
@@ -25,15 +31,34 @@ pub const CSP: &str = "default-src 'self'; img-src 'self' https://avatars.github
 
 #[derive(Clone)]
 pub struct AppState {
+    pub db: Db,
+    pub file: FileCollecte,
     pub exclus: Arc<HashSet<String>>,
     pub data_dir: PathBuf,
     pub limite: Arc<LimiteIp>,
 }
 
+/// GitHub qui ne répond jamais (tests).
+struct Rien;
+#[async_trait::async_trait]
+impl Fetch for Rien {
+    async fn graphql(&self, _: &str, _: serde_json::Value) -> anyhow::Result<serde_json::Value> {
+        Err(ErreurGh::Reseau("hors ligne".into()).into())
+    }
+    async fn rest(&self, _: &str) -> anyhow::Result<Option<serde_json::Value>> {
+        Ok(None)
+    }
+}
+
 impl AppState {
-    /// État de test : aucun appel réseau.
+    pub fn avec(db: Db, gh: Arc<dyn Fetch>, exclus: HashSet<String>, data_dir: PathBuf, collecte_active: bool) -> Self {
+        let file = if collecte_active { FileCollecte::demarrer(db.clone(), gh) } else { FileCollecte::en_attente(db.clone(), gh) };
+        AppState { db, file, exclus: Arc::new(exclus), data_dir, limite: Arc::new(LimiteIp::default()) }
+    }
+
+    /// État de test : base en mémoire, aucun appel réseau.
     pub fn test() -> Self {
-        AppState { exclus: Arc::new(HashSet::new()), data_dir: std::env::temp_dir().join("devstats-tests"), limite: Arc::new(LimiteIp::default()) }
+        Self::avec(Db::memoire(), Arc::new(Rien), HashSet::new(), std::env::temp_dir().join("devstats-tests"), false)
     }
 }
 
@@ -89,8 +114,177 @@ async fn a_propos() -> Response {
     )
 }
 
-async fn healthz() -> Response {
-    let mut r = (StatusCode::OK, "ok\n").into_response();
+#[derive(serde::Deserialize)]
+struct Q {
+    #[serde(default)]
+    q: String,
+}
+
+async fn rechercher(Query(q): Query<Q>) -> Response {
+    if q.q.trim().is_empty() {
+        return Redirect::to("/").into_response();
+    }
+    match crate::recherche::login(&q.q) {
+        Some(l) => Redirect::to(&format!("/u/{l}")).into_response(),
+        None => html(StatusCode::OK, accueil::page_accueil(q.q.trim(), Some("Ce n'est pas un pseudo GitHub valide. Essaie avec ton pseudo (lettres, chiffres et tirets) ou le lien de ton profil, par exemple github.com/torvalds."))),
+    }
+}
+
+enum Acces {
+    Ok(String),
+    Refuse(Response),
+}
+
+/// Pseudo valide, en minuscules, non retiré.
+fn verifier(s: &AppState, login: &str) -> Acces {
+    let Some(l) = crate::recherche::login(login) else { return Acces::Refuse(page_404()) };
+    if l != login {
+        return Acces::Refuse((StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, format!("/u/{l}"))]).into_response());
+    }
+    if s.exclus.contains(&l) {
+        return Acces::Refuse(html(StatusCode::NOT_FOUND, profil::page_message("Profil retiré — DevStats", "Profil retiré", html! { p { "Ce profil a été retiré à la demande de son propriétaire." } })));
+    }
+    Acces::Ok(l)
+}
+
+/// Profil connu (en lançant une mise à jour s'il a plus de 24 h), ou nouvelle collecte.
+fn obtenir(s: &AppState, login: &str, ip: &str) -> Result<Profil, Response> {
+    match s.db.profil(login) {
+        Some(p) => {
+            let vieux = p.maj_le.is_none_or(|m| chrono::Utc::now() - m > chrono::Duration::hours(collecte::FRAICHEUR_H));
+            if vieux && matches!(p.etat, EtatCollecte::Pret | EtatCollecte::Jamais | EtatCollecte::Echec(_) | EtatCollecte::Introuvable) {
+                let _ = s.file.demander(login, false);
+                return Ok(s.db.profil(login).unwrap_or(p));
+            }
+            Ok(p)
+        }
+        None => {
+            if !s.limite.autoriser(ip) {
+                return Err(html(StatusCode::TOO_MANY_REQUESTS, profil::page_message("Doucement — DevStats", "Beaucoup de recherches", html! { p { "Tu as lancé beaucoup de nouveaux profils en peu de temps. Réessaie dans une heure." } })));
+            }
+            match s.file.demander(login, false) {
+                Ok(_) => Ok(s.db.profil(login).unwrap_or_else(|| Profil::nouveau(login))),
+                Err(_) => Err(html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message("Beaucoup de monde — DevStats", "Beaucoup de monde", html! { p { "Beaucoup de développeurs consultent DevStats en ce moment. Réessaie dans quelques minutes." } }))),
+            }
+        }
+    }
+}
+
+/// Page d'erreur pour un pseudo sans compte personnel.
+fn sans_compte(p: &Profil) -> Option<Response> {
+    match p.etat {
+        EtatCollecte::Introuvable => Some(html(StatusCode::NOT_FOUND, profil::page_message("Introuvable — DevStats", "Compte introuvable", html! { p { "Aucun compte GitHub ne porte le pseudo « " (p.login) " ». Vérifie l'orthographe." } }))),
+        EtatCollecte::Organisation => Some(html(StatusCode::NOT_FOUND, profil::page_message("Organisation — DevStats", "C'est une organisation", html! { p { "« " (p.login) " » est une organisation GitHub, pas un compte personnel : DevStats ne lit que l'activité des développeurs." } }))),
+        _ => None,
+    }
+}
+
+fn page_profil(s: &AppState, p: &Profil, periode: Periode) -> Response {
+    if let Some(r) = sans_compte(p) {
+        return r;
+    }
+    let annees = s.db.annees(&p.login);
+    if annees.is_empty() && (en_attente(p)) {
+        return html(StatusCode::OK, profil::page_attente(p, s.file.position(&p.login)));
+    }
+    if let Periode::Annee(a) = periode {
+        if !annees.iter().any(|x| x.annee == a) {
+            return page_404();
+        }
+    }
+    let depots = s.db.depots(&p.login);
+    let detail = s.db.detail(&p.login);
+    let d = Donnees { profil: p, annees: &annees, depots: &depots, detail: detail.as_ref(), aujourdhui: profil::aujourdhui() };
+    html(StatusCode::OK, profil::page_profil(p, &d, periode, s.file.position(&p.login)))
+}
+
+fn en_attente(p: &Profil) -> bool {
+    profil::en_cours(&p.etat) || matches!(p.etat, EtatCollecte::Echec(_))
+}
+
+async fn route_profil(State(s): State<AppState>, Path(login): Path<String>, h: HeaderMap) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    match obtenir(&s, &l, &limite_ip::ip(&h, None)) {
+        Ok(p) => page_profil(&s, &p, Periode::Total),
+        Err(r) => r,
+    }
+}
+
+async fn route_annee(State(s): State<AppState>, Path((login, annee)): Path<(String, i32)>) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    match s.db.profil(&l) {
+        Some(p) => page_profil(&s, &p, Periode::Annee(annee)),
+        None => Redirect::to(&format!("/u/{l}")).into_response(),
+    }
+}
+
+#[derive(serde::Deserialize)]
+struct Paire {
+    a: Option<i32>,
+    b: Option<i32>,
+}
+
+async fn route_comparer(State(s): State<AppState>, Path(login): Path<String>, Query(q): Query<Paire>) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    let Some(p) = s.db.profil(&l) else { return Redirect::to(&format!("/u/{l}")).into_response() };
+    if let Some(r) = sans_compte(&p) {
+        return r;
+    }
+    let annees = s.db.annees(&l);
+    let liste: Vec<i32> = annees.iter().map(|a| a.annee).collect();
+    let (a, b) = match (q.a, q.b) {
+        (Some(a), Some(b)) if liste.contains(&a) && liste.contains(&b) => (a, b),
+        (Some(_), _) | (_, Some(_)) => return page_404(),
+        _ => match liste.as_slice() {
+            [.., a, b] => (*a, *b),
+            _ => (0, 0),
+        },
+    };
+    let depots = s.db.depots(&l);
+    let d = Donnees { profil: &p, annees: &annees, depots: &depots, detail: None, aujourdhui: profil::aujourdhui() };
+    let c = (liste.len() >= 2).then(|| crate::stats::comparer(&d, a, b));
+    html(StatusCode::OK, profil::page_comparer(&p, &liste, c.as_ref()))
+}
+
+async fn route_etat(State(s): State<AppState>, Path(login): Path<String>) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    let p = s.db.profil(&l);
+    let position = s.file.position(&l);
+    let etat = p.as_ref().map(|p| p.etat.clone()).unwrap_or(EtatCollecte::Jamais);
+    let mut r = Json(serde_json::json!({
+        "etat": etat,
+        "texte": profil::libelle_etat(&etat, position),
+        "en_cours": profil::en_cours(&etat),
+        "position": position,
+        "annees": s.db.annees(&l).len(),
+        "detail": s.db.detail(&l).is_some(),
+    }))
+    .into_response();
+    r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    r
+}
+
+async fn route_maj(State(s): State<AppState>, Path(login): Path<String>) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    if s.db.profil(&l).is_none() {
+        return Redirect::to(&format!("/u/{l}")).into_response();
+    }
+    match s.file.demander(&l, true) {
+        Ok(_) => Redirect::to(&format!("/u/{l}")).into_response(),
+        Err(Refus::TropRecent) => html(StatusCode::TOO_MANY_REQUESTS, profil::page_message("Déjà à jour — DevStats", "Déjà à jour", html! { p { "Ce profil a été mis à jour il y a moins d'une heure. " a href={ "/u/" (l) } { "Revenir au profil" } } })),
+        Err(Refus::FilePleine) => html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message("Beaucoup de monde — DevStats", "Beaucoup de monde", html! { p { "Réessaie dans quelques minutes." } })),
+    }
+}
+
+async fn healthz(State(s): State<AppState>) -> Response {
+    let (code, texte) = if !s.db.ping() {
+        (StatusCode::SERVICE_UNAVAILABLE, "base de données indisponible\n")
+    } else if s.file.sante().jeton_refuse {
+        (StatusCode::SERVICE_UNAVAILABLE, "jeton GitHub refusé\n")
+    } else {
+        (StatusCode::OK, "ok\n")
+    };
+    let mut r = (code, texte).into_response();
     r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     r
 }
@@ -115,6 +309,12 @@ pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/", get(accueil))
         .route("/a-propos", get(a_propos))
+        .route("/recherche", get(rechercher))
+        .route("/u/{login}", get(route_profil))
+        .route("/u/{login}/annee/{annee}", get(route_annee))
+        .route("/u/{login}/comparer", get(route_comparer))
+        .route("/u/{login}/etat", get(route_etat))
+        .route("/u/{login}/maj", post(route_maj))
         .route("/healthz", get(healthz))
         .route("/robots.txt", get(robots))
         .route("/favicon.svg", get(favicon))

@@ -96,3 +96,31 @@
   .c-meta{grid-column:2;text-align:left}
   .saisons{padding:0 4px}
 }
+
+/* DevStats */
+.cover img.portrait.photo{aspect-ratio:1;height:auto}
+.voile-anim{font-family:var(--mono);font-weight:700;color:var(--blue)}
+.gros .place,.gros .place a{overflow-wrap:anywhere}
+.deux.quatre{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+#liste-depots .ligne{grid-template-columns:84px 1fr auto 64px}
+#liste-depots .ligne-place{font-size:1rem;white-space:nowrap}
+.ligne-corps b{overflow-wrap:anywhere}
+.ligne-niveau{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border:1px solid var(--line);background:var(--paper)}
+.ligne-niveau.fork{background:var(--mist)}
+.ligne-niveau.archive{background:#ececec;color:var(--muted)}
+.figure-chaleur{margin:8px 0 6px}
+.defile-h{overflow-x:auto}
+.chaleur{display:block;min-width:720px;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);padding:8px}
+.chaleur .axe{font:10px var(--mono);fill:var(--muted);text-anchor:end}
+.chaleur .mois{font:10px var(--mono);fill:var(--muted)}
+.niv0{fill:#e9e6dc;background:#e9e6dc}
+.niv1{fill:#c4cdf3;background:#c4cdf3}
+.niv2{fill:#8a9ce9;background:#8a9ce9}
+.niv3{fill:#5068df;background:#5068df}
+.niv4{fill:#2447d6;background:#2447d6}
+.legende-chaleur{display:flex;gap:4px;align-items:center;justify-content:flex-end;font:11px var(--mono);color:var(--muted);margin-top:6px}
+.legende-chaleur .case{display:inline-block;width:12px;height:12px}
+@media (max-width:720px){#liste-depots .ligne{grid-template-columns:70px 1fr}#liste-depots .ligne-niveau,#liste-depots .ligne-sur{display:none}}
+.chiffres{background:none;border:0;gap:0}
+.chiffre{border:1px solid var(--line);margin:0 -1px -1px 0}
+.chiffre b.mot{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.1;overflow-wrap:anywhere}
