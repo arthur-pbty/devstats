@@ -7,6 +7,7 @@ pub mod layout;
 pub mod limite_ip;
 pub mod mes_sites;
 pub mod profil;
+pub mod wrapped;
 
 use crate::collecte::{self, FileCollecte, Refus};
 use crate::db::Db;
@@ -246,6 +247,28 @@ async fn route_comparer(State(s): State<AppState>, Path(login): Path<String>, Qu
     html(StatusCode::OK, profil::page_comparer(&p, &liste, c.as_ref()))
 }
 
+async fn route_wrapped(State(s): State<AppState>, Path((login, cle)): Path<(String, String)>) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    let Some(p) = s.db.profil(&l) else { return Redirect::to(&format!("/u/{l}")).into_response() };
+    if let Some(r) = sans_compte(&p) {
+        return r;
+    }
+    let Some(periode) = wrapped::cle_periode(&cle) else { return page_404() };
+    let annees = s.db.annees(&l);
+    if let Periode::Annee(a) = periode {
+        if !annees.iter().any(|x| x.annee == a) {
+            return page_404();
+        }
+    }
+    let depots = s.db.depots(&l);
+    let detail = s.db.detail(&l);
+    let d = Donnees { profil: &p, annees: &annees, depots: &depots, detail: detail.as_ref(), aujourdhui: profil::aujourdhui() };
+    let t = crate::stats::tableau(&d, periode);
+    let prec = match periode { Periode::Annee(a) => Some(crate::stats::tableau(&d, Periode::Annee(a - 1))), Periode::Total => None };
+    let e = wrapped::ecrans(&p, &t, prec.as_ref(), periode);
+    html(StatusCode::OK, wrapped::page(&p, &e, periode))
+}
+
 async fn route_etat(State(s): State<AppState>, Path(login): Path<String>) -> Response {
     let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
     let p = s.db.profil(&l);
@@ -314,6 +337,7 @@ pub fn app(state: AppState) -> Router {
         .route("/u/{login}/annee/{annee}", get(route_annee))
         .route("/u/{login}/comparer", get(route_comparer))
         .route("/u/{login}/etat", get(route_etat))
+        .route("/u/{login}/wrapped/{cle}", get(route_wrapped))
         .route("/u/{login}/maj", post(route_maj))
         .route("/healthz", get(healthz))
         .route("/robots.txt", get(robots))

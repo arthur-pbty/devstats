@@ -61,7 +61,7 @@
       if (!navigator.canShare({ files: [f] })) return;
       bouton.hidden = false;
       bouton.addEventListener('click', function () {
-        navigator.share({ files: [f], title: 'Mon Wrapped SailStats', text: 'Mon parcours en régate sur sailstats.arthurp.fr' }).catch(function () {});
+        navigator.share({ files: [f], title: 'Mon GitHub Wrapped', text: 'Mon activité GitHub sur devstats.arthurp.fr' }).catch(function () {});
       });
     }).catch(function () {});
   }
