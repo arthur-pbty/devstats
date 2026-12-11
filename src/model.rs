@@ -22,6 +22,9 @@ pub enum EtatCollecte {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Profil {
     pub login: String,
+    /// Identifiant GraphQL (pour filtrer les commits par auteur).
+    #[serde(default)]
+    pub id: Option<String>,
     pub nom: Option<String>,
     pub avatar: Option<String>,
     pub cree_le: Option<DateTime<Utc>>,
@@ -36,7 +39,7 @@ pub struct Profil {
 
 impl Profil {
     pub fn nouveau(login: &str) -> Self {
-        Profil { login: login.to_string(), nom: None, avatar: None, cree_le: None, annees: vec![], maj_le: None, etat: EtatCollecte::Jamais, tronque: false }
+        Profil { login: login.to_string(), id: None, nom: None, avatar: None, cree_le: None, annees: vec![], maj_le: None, etat: EtatCollecte::Jamais, tronque: false }
     }
 
     /// Nom affiché : le nom s'il existe, sinon le pseudo.

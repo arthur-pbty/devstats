@@ -1,6 +1,7 @@
 //! devstats.arthurp.fr : l'activité GitHub de n'importe quel développeur.
 
 pub mod assets;
+pub mod collecte;
 pub mod db;
 pub mod github;
 pub mod model;
