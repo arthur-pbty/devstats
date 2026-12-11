@@ -1,0 +1,15 @@
+services:
+  devstats:
+    image: devstats:local
+    build: .
+    container_name: devstats
+    restart: unless-stopped
+    # GITHUB_TOKEN=… (jeton en lecture seule des données publiques, jamais versionné)
+    env_file: .env
+    ports:
+      - "8089:8080"
+    volumes:
+      - devstats-data:/data
+
+volumes:
+  devstats-data:

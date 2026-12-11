@@ -40,7 +40,7 @@ fn annees_triees_et_remplacees() {
 fn depots_detail() {
     let db = Db::memoire();
     let d = Depot { nom_complet: "u/r".into(), proprio: "u".into(), etoiles: 5, cree_le: Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap(), ..Depot::vide() };
-    db.ecrire_depots("u", &[d.clone()]);
+    db.ecrire_depots("u", std::slice::from_ref(&d));
     assert_eq!(db.depots("u"), vec![d]);
     db.ecrire_depots("u", &[]);
     assert!(db.depots("u").is_empty());

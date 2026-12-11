@@ -1,0 +1,9 @@
+target
+data
+.git
+.superpowers
+.claude
+docs
+tests
+.env
+scripts

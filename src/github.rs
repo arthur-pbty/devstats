@@ -195,8 +195,11 @@ pub fn requete_histoires(lots: &[(String, String, Option<String>)]) -> String {
     q
 }
 
-/// Pour chaque alias, dans l'ordre : (dépôt, dates des commits, curseur de la page suivante).
-pub fn parse_histoires(v: &Value) -> Result<Vec<(String, Vec<DateTime<Utc>>, Option<String>)>> {
+/// Commits d'un dépôt : (dépôt, dates des commits, curseur de la page suivante).
+pub type Histoire = (String, Vec<DateTime<Utc>>, Option<String>);
+
+/// Une histoire par alias, dans l'ordre.
+pub fn parse_histoires(v: &Value) -> Result<Vec<Histoire>> {
     let d = donnees(v)?;
     let mut out = vec![];
     for i in 0.. {
