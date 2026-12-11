@@ -66,6 +66,7 @@ pub fn page(p: Page, corps: Markup) -> String {
                 footer.website-footer {
                     span { "DevStats · un projet d'" a href="https://portfolio.arthurp.fr" { "Arthur Puechberty" } }
                     span { "Données publiques de l'API GitHub · site non affilié à GitHub" }
+                    span.liens-legaux { a href="/mentions-legales" { "Mentions légales" } " · " a href="/confidentialite" { "Confidentialité" } }
                 }
                 @for s in p.scripts { script src=(url(s)) {} }
             }

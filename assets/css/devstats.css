@@ -88,6 +88,10 @@
 .c-meta{font:11px var(--mono);text-align:right}
 .texte{max-width:75ch}
 .texte li{margin:6px 0}
+.legal .texte h3:first-child{margin-top:0}
+.legal .texte a{color:var(--blue)}
+.website-footer .liens-legaux a{text-decoration:none}
+.website-footer .liens-legaux a:hover{color:var(--blue)}
 
 @media (max-width:820px){
   .horizontales li{grid-template-columns:1fr 60px}
