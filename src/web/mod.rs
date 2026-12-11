@@ -271,20 +271,44 @@ async fn route_wrapped(State(s): State<AppState>, Path((login, cle)): Path<(Stri
     html(StatusCode::OK, wrapped::page(&p, &e, periode, &cartes))
 }
 
-/// Avatar du profil, téléchargé une fois puis lu sur disque.
-async fn avatar(s: &AppState, p: &Profil) -> Option<Vec<u8>> {
-    let url = p.avatar.as_deref().filter(|u| u.starts_with(crate::http::AVATARS))?;
+/// Délai avant un nouvel essai quand le téléchargement de l'avatar a échoué.
+const AVATAR_REESSAI: std::time::Duration = std::time::Duration::from_secs(3600);
+
+/// Avatar du profil, téléchargé une fois puis lu sur disque ; après un échec, nouvel essai au plus une fois par heure.
+/// Renvoie aussi une étiquette qui distingue, dans le cache des stories, une image avec avatar d'une image aux initiales.
+async fn avatar(s: &AppState, p: &Profil) -> (Option<Vec<u8>>, String) {
+    let Some(url) = p.avatar.as_deref().filter(|u| u.starts_with(crate::http::AVATARS)) else { return (None, "i".into()) };
     let dossier = s.data_dir.join("avatars");
     let version = p.maj_le.map(|m| m.timestamp()).unwrap_or(0);
     let chemin = dossier.join(format!("{}-{version}", p.login));
+    let echec = dossier.join(format!("{}-{version}.echec", p.login));
     if let Ok(o) = std::fs::read(&chemin) {
-        return (!o.is_empty()).then_some(o);
+        if !o.is_empty() {
+            return (Some(o), "a".into());
+        }
+    }
+    let date_echec = |f: &std::path::Path| std::fs::metadata(f).and_then(|m| m.modified()).ok();
+    if let Some(t) = date_echec(&echec) {
+        if t.elapsed().map(|e| e < AVATAR_REESSAI).unwrap_or(true) {
+            let n = t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            return (None, format!("i{n}"));
+        }
     }
     let sep = if url.contains('?') { '&' } else { '?' };
     let o = s.gh.avatar(&format!("{url}{sep}s=256")).await;
     let _ = std::fs::create_dir_all(&dossier);
-    let _ = std::fs::write(&chemin, o.as_deref().unwrap_or(&[]));
-    o
+    match o {
+        Some(o) => {
+            let _ = std::fs::write(&chemin, &o);
+            let _ = std::fs::remove_file(&echec);
+            (Some(o), "a".into())
+        }
+        None => {
+            let _ = std::fs::write(&echec, b"");
+            let n = date_echec(&echec).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+            (None, format!("i{n}"))
+        }
+    }
 }
 
 enum Image {
@@ -292,7 +316,14 @@ enum Image {
     Carte(String),
 }
 
-async fn image(s: AppState, login: String, cle: String, quoi: Image) -> Response {
+/// `suite` : la fin du chemin après `/u/{login}/`, reprise telle quelle dans la redirection de casse.
+async fn image(s: AppState, login: String, cle: String, quoi: Image, suite: String) -> Response {
+    if let Some(l) = crate::recherche::login(&login).filter(|l| *l != login) {
+        if !suite.chars().all(|c| c.is_ascii_alphanumeric() || "/-._".contains(c)) {
+            return page_404();
+        }
+        return (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, format!("/u/{l}/{suite}"))]).into_response();
+    }
     let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
     let Some(p) = s.db.profil(&l) else { return page_404() };
     if sans_compte(&p).is_some() {
@@ -314,7 +345,9 @@ async fn image(s: AppState, login: String, cle: String, quoi: Image) -> Response
     let nom = match &quoi { Image::Story => "story".to_string(), Image::Carte(c) => format!("carte-{c}") };
     let detail = s.db.detail(&l);
     let dossier = s.data_dir.join("images");
-    let chemin = dossier.join(format!("{l}-{nom}-{cle}-{version}-{}.png", detail.is_some() as u8));
+    let avatar = match &quoi { Image::Story => Some(avatar(&s, &p).await), Image::Carte(_) => None };
+    let etiquette = avatar.as_ref().map(|a| format!("-{}", a.1)).unwrap_or_default();
+    let chemin = dossier.join(format!("{l}-{nom}-{cle}-{version}-{}{etiquette}.png", detail.is_some() as u8));
     let octets = match std::fs::read(&chemin) {
         Ok(o) => o,
         Err(_) => {
@@ -322,10 +355,7 @@ async fn image(s: AppState, login: String, cle: String, quoi: Image) -> Response
             let d = Donnees { profil: &p, annees: &annees, depots: &depots, detail: detail.as_ref(), aujourdhui: profil::aujourdhui() };
             let t = crate::stats::tableau(&d, periode);
             let svg = match &quoi {
-                Image::Story => {
-                    let a = avatar(&s, &p).await;
-                    crate::images::story_svg(&p, &t, periode, &annees, a.as_deref())
-                }
+                Image::Story => crate::images::story_svg(&p, &t, periode, &annees, avatar.as_ref().and_then(|a| a.0.as_deref())),
                 Image::Carte(c) => match crate::images::carte_svg(c, &p, &t, periode, &annees) {
                     Some(x) => x,
                     None => return page_404(),
@@ -346,12 +376,14 @@ async fn image(s: AppState, login: String, cle: String, quoi: Image) -> Response
 
 async fn route_story(State(s): State<AppState>, Path((login, fichier)): Path<(String, String)>) -> Response {
     let Some(cle) = fichier.strip_suffix(".png") else { return page_404() };
-    image(s, login, cle.to_string(), Image::Story).await
+    let suite = format!("story/{fichier}");
+    image(s, login, cle.to_string(), Image::Story, suite).await
 }
 
 async fn route_carte(State(s): State<AppState>, Path((login, cle, fichier)): Path<(String, String, String)>) -> Response {
     let Some(c) = fichier.strip_suffix(".png") else { return page_404() };
-    image(s, login, cle, Image::Carte(c.to_string())).await
+    let suite = format!("carte/{cle}/{fichier}");
+    image(s, login, cle, Image::Carte(c.to_string()), suite).await
 }
 
 async fn route_etat(State(s): State<AppState>, Path(login): Path<String>) -> Response {

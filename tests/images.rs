@@ -84,3 +84,55 @@ async fn routes_et_cache() {
     assert_eq!(get(&a, "/u/arthur-pbty/story/1999.png").await.0, 404);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn images_redirigent_vers_le_pseudo_en_minuscules() {
+    let s = AppState::test();
+    remplir(&s.db, EtatCollecte::Pret, true);
+    let a = app(s);
+    assert_eq!(get(&a, "/u/Arthur-Pbty/story/2026.png").await, (301, "/u/arthur-pbty/story/2026.png".into(), String::new()));
+    assert_eq!(get(&a, "/u/ARTHUR-PBTY/carte/total/langage.png").await.0, 301);
+    assert_eq!(get(&a, "/u/ARTHUR-PBTY/carte/total/langage.png").await.1, "/u/arthur-pbty/carte/total/langage.png");
+    assert_eq!(get(&a, "/u/Arthur-Pbty/story/x%0d%0aSet-Cookie:a.png").await.0, 404);
+}
+
+/// Avatar indisponible au premier appel, disponible ensuite.
+struct AvatarCapricieux(std::sync::atomic::AtomicU32);
+#[async_trait::async_trait]
+impl devstats::http::Fetch for AvatarCapricieux {
+    async fn graphql(&self, _: &str, _: serde_json::Value) -> anyhow::Result<serde_json::Value> {
+        anyhow::bail!("hors ligne")
+    }
+    async fn rest(&self, _: &str) -> anyhow::Result<Option<serde_json::Value>> {
+        Ok(None)
+    }
+    async fn avatar(&self, _: &str) -> Option<Vec<u8>> {
+        let n = self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        (n > 0).then(|| png(r##"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#f00"/></svg>"##).unwrap())
+    }
+}
+
+#[tokio::test]
+async fn avatar_en_echec_reessaye_plus_tard() {
+    use std::sync::{atomic::{AtomicU32, Ordering}, Arc};
+    let dir = std::env::temp_dir().join(format!("devstats-avatar-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let gh = Arc::new(AvatarCapricieux(AtomicU32::new(0)));
+    let s = AppState::avec(devstats::db::Db::memoire(), gh.clone(), Default::default(), dir.clone(), false);
+    remplir(&s.db, EtatCollecte::Pret, true);
+    let a = app(s);
+    let sans = get(&a, "/u/arthur-pbty/story/2026.png").await.2;
+    // Juste après un échec : pas de nouvel essai (au plus un par heure).
+    assert_eq!(get(&a, "/u/arthur-pbty/story/2026.png").await.2, sans);
+    assert_eq!(gh.0.load(Ordering::SeqCst), 1);
+    // Une heure plus tard : nouvel essai, la story est refaite avec l'avatar.
+    for f in std::fs::read_dir(dir.join("avatars")).unwrap() {
+        let f = f.unwrap().path();
+        let vieux = std::fs::File::options().write(true).open(&f).unwrap();
+        vieux.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(3700)).unwrap();
+    }
+    let avec = get(&a, "/u/arthur-pbty/story/2026.png").await.2;
+    assert_eq!(gh.0.load(Ordering::SeqCst), 2);
+    assert_ne!(avec, sans, "la story doit être refaite avec l'avatar");
+    let _ = std::fs::remove_dir_all(&dir);
+}
