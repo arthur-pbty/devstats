@@ -1,0 +1,8 @@
+query($login: String!) {
+  repositoryOwner(login: $login) { __typename login }
+  user(login: $login) {
+    id login name avatarUrl createdAt
+    contributionsCollection { contributionYears }
+  }
+  rateLimit { limit remaining resetAt }
+}

@@ -1,0 +1,9 @@
+query($login: String!) {
+  user(login: $login) {
+    ouvertes: pullRequests(states: OPEN) { totalCount }
+    fusionnees: pullRequests(states: MERGED) { totalCount }
+    issues { totalCount }
+    repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST], includeUserRepositories: false) { totalCount }
+  }
+  rateLimit { limit remaining resetAt }
+}

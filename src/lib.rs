@@ -2,6 +2,7 @@
 
 pub mod assets;
 pub mod db;
+pub mod github;
 pub mod model;
 pub mod recherche;
 pub mod http;

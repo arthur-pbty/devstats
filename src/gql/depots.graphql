@@ -1,0 +1,15 @@
+query($login: String!, $apres: String) {
+  user(login: $login) {
+    repositories(first: 100, after: $apres, ownerAffiliations: OWNER, privacy: PUBLIC, orderBy: { field: PUSHED_AT, direction: DESC }) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        nameWithOwner owner { login } description isFork isArchived stargazerCount forkCount createdAt pushedAt
+        primaryLanguage { name }
+        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name } } }
+        defaultBranchRef { target { ... on Commit { history { totalCount } } } }
+      }
+    }
+  }
+  rateLimit { limit remaining resetAt }
+}
