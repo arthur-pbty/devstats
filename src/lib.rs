@@ -5,6 +5,7 @@ pub mod db;
 pub mod github;
 pub mod model;
 pub mod recherche;
+pub mod stats;
 pub mod http;
 pub mod web;
 
