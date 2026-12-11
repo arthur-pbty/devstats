@@ -23,6 +23,19 @@ pub fn page_accueil(valeur: &str, erreur: Option<&str>) -> String {
             titre: "DevStats — ton activité GitHub, en chiffres",
             description: "Toute ton activité GitHub en un tableau de bord : contributions, séries, langages, dépôts, collaborations, records et ton GitHub Wrapped à partager.",
             chemin: "/",
+            jsonld: Some(serde_json::json!({
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "DevStats",
+                "url": format!("{}/", crate::SITE),
+                "description": "Toute ton activité GitHub en un tableau de bord : contributions, séries, langages, dépôts, collaborations, records et ton GitHub Wrapped à partager.",
+                "applicationCategory": "DeveloperApplication",
+                "operatingSystem": "Tous (navigateur web)",
+                "inLanguage": "fr-FR",
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+                "author": { "@type": "Person", "name": "Arthur Puechberty", "url": "https://portfolio.arthurp.fr" }
+            })),
             ..Default::default()
         },
         html! {

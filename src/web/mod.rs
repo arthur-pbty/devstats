@@ -441,11 +441,21 @@ async fn favicon_ico() -> Response {
     (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, "/favicon.svg")]).into_response()
 }
 
+/// Date de démarrage du conteneur, c'est-à-dire du dernier déploiement : l'accueil et « À propos »
+/// sont embarqués dans le binaire et ne changent qu'à une mise à jour.
+static DEMARRAGE: std::sync::LazyLock<chrono::NaiveDate> = std::sync::LazyLock::new(|| chrono::Utc::now().date_naive());
+
 async fn sitemap() -> Response {
-    ([(header::CONTENT_TYPE, "application/xml; charset=utf-8")], "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://devstats.arthurp.fr/</loc></url><url><loc>https://devstats.arthurp.fr/a-propos</loc></url></urlset>\n").into_response()
+    let d = *DEMARRAGE;
+    let corps = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{s}/</loc><lastmod>{d}</lastmod></url><url><loc>{s}/a-propos</loc><lastmod>{d}</lastmod></url></urlset>\n",
+        s = crate::SITE
+    );
+    ([(header::CONTENT_TYPE, "application/xml; charset=utf-8")], corps).into_response()
 }
 
 pub fn app(state: AppState) -> Router {
+    std::sync::LazyLock::force(&DEMARRAGE);
     Router::new()
         .route("/", get(accueil))
         .route("/a-propos", get(a_propos))

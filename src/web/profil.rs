@@ -196,6 +196,7 @@ pub fn page_profil(p: &Profil, d: &Donnees, periode: Periode, position: Option<u
             noindex: true,
             scripts: &["js/profil.js"],
             og_image: cle_wrapped.map(|a| format!("{base}/story/{a}.png")),
+            jsonld: None,
         },
         corps,
     )
