@@ -50,3 +50,4 @@ html,body.wrapped{height:100%;margin:0;overflow:hidden;background:#11161a}
 .e-actions .bouton{cursor:pointer;font-size:.74rem}
 .f-encre .bouton.secondaire{color:var(--paper);border-color:var(--paper)}
 @media (min-width:700px){.stories{box-shadow:0 0 0 1px #ffffff22,0 30px 80px #000a}}
+.e-cartes{margin-top:14px;font:500 12px/1.7 var(--mono);opacity:.85}.e-cartes a{color:inherit}

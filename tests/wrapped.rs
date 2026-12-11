@@ -50,6 +50,7 @@ async fn routes() {
     let (statut, _, c) = get(&a, "/u/arthur-pbty/wrapped/2026").await;
     assert_eq!(statut, 200);
     assert!(c.contains("data-ecran=\"collab\"") && c.contains("noindex"));
+    assert!(c.contains("/u/arthur-pbty/carte/2026/langage.png"));
     assert!(c.contains(r#"property="og:image" content="https://devstats.arthurp.fr/u/arthur-pbty/story/2026.png""#));
     assert!(!c.contains(" style=\""));
     assert_eq!(get(&a, "/u/arthur-pbty/wrapped/total").await.0, 200);

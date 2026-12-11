@@ -33,6 +33,7 @@ pub const CSP: &str = "default-src 'self'; img-src 'self' https://avatars.github
 #[derive(Clone)]
 pub struct AppState {
     pub db: Db,
+    pub gh: Arc<dyn Fetch>,
     pub file: FileCollecte,
     pub exclus: Arc<HashSet<String>>,
     pub data_dir: PathBuf,
@@ -53,8 +54,8 @@ impl Fetch for Rien {
 
 impl AppState {
     pub fn avec(db: Db, gh: Arc<dyn Fetch>, exclus: HashSet<String>, data_dir: PathBuf, collecte_active: bool) -> Self {
-        let file = if collecte_active { FileCollecte::demarrer(db.clone(), gh) } else { FileCollecte::en_attente(db.clone(), gh) };
-        AppState { db, file, exclus: Arc::new(exclus), data_dir, limite: Arc::new(LimiteIp::default()) }
+        let file = if collecte_active { FileCollecte::demarrer(db.clone(), gh.clone()) } else { FileCollecte::en_attente(db.clone(), gh.clone()) };
+        AppState { db, gh, file, exclus: Arc::new(exclus), data_dir, limite: Arc::new(LimiteIp::default()) }
     }
 
     /// État de test : base en mémoire, aucun appel réseau.
@@ -266,7 +267,91 @@ async fn route_wrapped(State(s): State<AppState>, Path((login, cle)): Path<(Stri
     let t = crate::stats::tableau(&d, periode);
     let prec = match periode { Periode::Annee(a) => Some(crate::stats::tableau(&d, Periode::Annee(a - 1))), Periode::Total => None };
     let e = wrapped::ecrans(&p, &t, prec.as_ref(), periode);
-    html(StatusCode::OK, wrapped::page(&p, &e, periode))
+    let cartes: Vec<&str> = crate::images::CARTES.iter().copied().filter(|c| crate::images::carte_svg(c, &p, &t, periode, &annees).is_some()).collect();
+    html(StatusCode::OK, wrapped::page(&p, &e, periode, &cartes))
+}
+
+/// Avatar du profil, téléchargé une fois puis lu sur disque.
+async fn avatar(s: &AppState, p: &Profil) -> Option<Vec<u8>> {
+    let url = p.avatar.as_deref().filter(|u| u.starts_with(crate::http::AVATARS))?;
+    let dossier = s.data_dir.join("avatars");
+    let version = p.maj_le.map(|m| m.timestamp()).unwrap_or(0);
+    let chemin = dossier.join(format!("{}-{version}", p.login));
+    if let Ok(o) = std::fs::read(&chemin) {
+        return (!o.is_empty()).then_some(o);
+    }
+    let sep = if url.contains('?') { '&' } else { '?' };
+    let o = s.gh.avatar(&format!("{url}{sep}s=256")).await;
+    let _ = std::fs::create_dir_all(&dossier);
+    let _ = std::fs::write(&chemin, o.as_deref().unwrap_or(&[]));
+    o
+}
+
+enum Image {
+    Story,
+    Carte(String),
+}
+
+async fn image(s: AppState, login: String, cle: String, quoi: Image) -> Response {
+    let l = match verifier(&s, &login) { Acces::Ok(l) => l, Acces::Refuse(r) => return r };
+    let Some(p) = s.db.profil(&l) else { return page_404() };
+    if sans_compte(&p).is_some() {
+        return page_404();
+    }
+    let Some(periode) = wrapped::cle_periode(&cle) else { return page_404() };
+    let annees = s.db.annees(&l);
+    if let Periode::Annee(a) = periode {
+        if !annees.iter().any(|x| x.annee == a) {
+            return page_404();
+        }
+    }
+    if let Image::Carte(c) = &quoi {
+        if !crate::images::CARTES.contains(&c.as_str()) {
+            return page_404();
+        }
+    }
+    let version = p.maj_le.map(|m| m.timestamp()).unwrap_or(0);
+    let nom = match &quoi { Image::Story => "story".to_string(), Image::Carte(c) => format!("carte-{c}") };
+    let detail = s.db.detail(&l);
+    let dossier = s.data_dir.join("images");
+    let chemin = dossier.join(format!("{l}-{nom}-{cle}-{version}-{}.png", detail.is_some() as u8));
+    let octets = match std::fs::read(&chemin) {
+        Ok(o) => o,
+        Err(_) => {
+            let depots = s.db.depots(&l);
+            let d = Donnees { profil: &p, annees: &annees, depots: &depots, detail: detail.as_ref(), aujourdhui: profil::aujourdhui() };
+            let t = crate::stats::tableau(&d, periode);
+            let svg = match &quoi {
+                Image::Story => {
+                    let a = avatar(&s, &p).await;
+                    crate::images::story_svg(&p, &t, periode, &annees, a.as_deref())
+                }
+                Image::Carte(c) => match crate::images::carte_svg(c, &p, &t, periode, &annees) {
+                    Some(x) => x,
+                    None => return page_404(),
+                },
+            };
+            match tokio::task::spawn_blocking(move || crate::images::png(&svg)).await {
+                Ok(Ok(o)) => {
+                    let _ = std::fs::create_dir_all(&dossier);
+                    let _ = std::fs::write(&chemin, &o);
+                    o
+                }
+                _ => return html(StatusCode::INTERNAL_SERVER_ERROR, "erreur de rendu".into()),
+            }
+        }
+    };
+    ([(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "public, max-age=3600")], octets).into_response()
+}
+
+async fn route_story(State(s): State<AppState>, Path((login, fichier)): Path<(String, String)>) -> Response {
+    let Some(cle) = fichier.strip_suffix(".png") else { return page_404() };
+    image(s, login, cle.to_string(), Image::Story).await
+}
+
+async fn route_carte(State(s): State<AppState>, Path((login, cle, fichier)): Path<(String, String, String)>) -> Response {
+    let Some(c) = fichier.strip_suffix(".png") else { return page_404() };
+    image(s, login, cle, Image::Carte(c.to_string())).await
 }
 
 async fn route_etat(State(s): State<AppState>, Path(login): Path<String>) -> Response {
@@ -338,6 +423,8 @@ pub fn app(state: AppState) -> Router {
         .route("/u/{login}/comparer", get(route_comparer))
         .route("/u/{login}/etat", get(route_etat))
         .route("/u/{login}/wrapped/{cle}", get(route_wrapped))
+        .route("/u/{login}/story/{fichier}", get(route_story))
+        .route("/u/{login}/carte/{cle}/{fichier}", get(route_carte))
         .route("/u/{login}/maj", post(route_maj))
         .route("/healthz", get(healthz))
         .route("/robots.txt", get(robots))

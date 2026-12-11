@@ -125,7 +125,7 @@ pub fn ecrans(p: &Profil, t: &Tableau, precedente: Option<&Tableau>, periode: Pe
     v
 }
 
-pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode) -> String {
+pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> String {
     let base = format!("/u/{}", p.login);
     let c = cle(periode);
     let png = format!("{base}/story/{c}.png");
@@ -169,6 +169,9 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode) -> String {
                                         a.bouton.secondaire #telecharger href=(png) download=(nom_fichier) { "Télécharger" }
                                         a.bouton.secondaire href=(base) { "Voir toutes mes stats" }
                                     }
+                                    @if !cartes.is_empty() {
+                                        p.e-cartes { "Cartes carrées : " @for (i, k) in cartes.iter().enumerate() { @if i > 0 { " · " } a href={ (base) "/carte/" (c) "/" (k) ".png" } download={ "devstats-" (p.login) "-" (c) "-" (k) ".png" } { (libelle_carte(k)) } } }
+                                    }
                                 }
                             }
                             p.e-marque { "DEV" b { "STATS." } " " span { "@" (p.login) } }
@@ -182,4 +185,18 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode) -> String {
         }
     };
     corps.into_string()
+}
+
+pub fn libelle_carte(k: &str) -> &'static str {
+    match k {
+        "contributions" => "contributions",
+        "langage" => "langage",
+        "serie" => "série",
+        "journee" => "record du jour",
+        "etoiles" => "étoiles",
+        "habitudes" => "habitudes",
+        "annee" => "année",
+        "chaleur" => "calendrier",
+        _ => "carte",
+    }
 }

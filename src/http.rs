@@ -38,7 +38,14 @@ pub trait Fetch: Send + Sync {
     async fn graphql(&self, query: &str, vars: Value) -> Result<Value>;
     /// GET REST sur un chemin (`/repos/…`) ; `Ok(None)` pour un 404.
     async fn rest(&self, chemin: &str) -> Result<Option<Value>>;
+    /// Image d'avatar (`avatars.githubusercontent.com` seulement), sans jeton ; `None` si indisponible.
+    async fn avatar(&self, _url: &str) -> Option<Vec<u8>> {
+        None
+    }
 }
+
+pub const AVATARS: &str = "https://avatars.githubusercontent.com/";
+const AVATAR_MAX: usize = 2_000_000;
 
 /// Garantit un intervalle minimal entre deux passages, pour tous les appelants.
 pub struct Limiteur {
@@ -66,6 +73,8 @@ impl Limiteur {
 
 pub struct ReqwestGh {
     client: reqwest::Client,
+    /// Client sans jeton, pour les avatars.
+    images: reqwest::Client,
     jeton: String,
     limiteur: Limiteur,
 }
@@ -73,7 +82,8 @@ pub struct ReqwestGh {
 impl ReqwestGh {
     pub fn new(jeton: String, limiteur: Limiteur) -> Result<Self> {
         let client = reqwest::Client::builder().user_agent(USER_AGENT).timeout(Duration::from_secs(30)).build().context("client HTTP")?;
-        Ok(ReqwestGh { client, jeton, limiteur })
+        let images = reqwest::Client::builder().user_agent(USER_AGENT).timeout(Duration::from_secs(10)).redirect(reqwest::redirect::Policy::none()).build().context("client HTTP")?;
+        Ok(ReqwestGh { client, images, jeton, limiteur })
     }
 
     async fn envoyer(&self, req: reqwest::RequestBuilder) -> Result<Option<Value>> {
@@ -112,5 +122,17 @@ impl Fetch for ReqwestGh {
 
     async fn rest(&self, chemin: &str) -> Result<Option<Value>> {
         self.envoyer(self.client.get(format!("{API}{chemin}"))).await
+    }
+
+    async fn avatar(&self, url: &str) -> Option<Vec<u8>> {
+        if !url.starts_with(AVATARS) {
+            return None;
+        }
+        let r = self.images.get(url).send().await.ok()?;
+        if !r.status().is_success() || r.content_length().is_some_and(|n| n as usize > AVATAR_MAX) {
+            return None;
+        }
+        let o = r.bytes().await.ok()?;
+        (o.len() <= AVATAR_MAX).then(|| o.to_vec())
     }
 }
