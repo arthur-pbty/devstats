@@ -1,0 +1,52 @@
+/* Wrapped : écrans plein écran façon stories */
+html,body.wrapped{height:100%;margin:0;overflow:hidden;background:#11161a}
+.stories{position:relative;height:100dvh;max-width:min(100vw,calc(100dvh * 9 / 16));margin:auto;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.barres{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px}
+.barres span{flex:1;height:3px;background:#ffffff4d;border-radius:2px;overflow:hidden}
+.barres i{display:block;height:100%;width:0;background:#fff}
+.barres span.vu i{width:100%}
+.barres span.actif i{animation:remplir var(--duree,6s) linear forwards}
+.stories.pause .barres span.actif i{animation-play-state:paused}
+@keyframes remplir{to{width:100%}}
+.fermer{position:absolute;z-index:6;top:max(22px,calc(env(safe-area-inset-top) + 12px));right:14px;font:300 34px/1 var(--display);text-decoration:none;color:#fff;mix-blend-mode:difference}
+.ecran{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:70px 28px 60px;opacity:0;visibility:hidden;transition:opacity .35s ease}
+.ecran.actif{opacity:1;visibility:visible}
+.ecran-corps{display:flex;flex-direction:column;gap:14px}
+.e-surtitre{font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.16em;margin:0}
+.e-chiffre{font:700 clamp(84px,28vw,170px)/.86 var(--display);letter-spacing:-.08em;margin:0;overflow-wrap:anywhere}
+.e-chiffre.long{font-size:clamp(46px,13vw,84px);letter-spacing:-.05em;line-height:.95}
+.e-texte{font:700 clamp(28px,8vw,44px)/1 var(--display);letter-spacing:-.04em;text-transform:uppercase;margin:0}
+.e-detail{font:italic 400 clamp(19px,5vw,25px)/1.25 Georgia,serif;margin:6px 0 0;max-width:30ch}
+.e-marque{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:28px;margin:0;font:700 15px var(--display);letter-spacing:-.04em;opacity:.8}
+.e-marque span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-left:6px}
+.f-bleu{background:var(--blue);color:#fff}.f-bleu .e-marque b{color:var(--yellow)}
+.f-corail{background:var(--coral);color:var(--ink)}.f-corail .e-marque b{color:#fff}
+.f-menthe{background:#cfe5d6;color:var(--ink)}.f-menthe .e-marque b{color:var(--blue)}
+.f-jaune{background:var(--yellow);color:var(--ink)}.f-jaune .e-marque b{color:var(--blue)}
+.f-brume{background:#cdd9f2;color:var(--ink)}.f-brume .e-marque b{color:var(--blue)}
+.f-encre{background:var(--ink);color:var(--paper)}.f-encre .e-marque b{color:var(--coral)}
+.f-bleu .barres,.f-encre{--x:0}
+/* Entrée animée des éléments */
+.ecran.actif .e-surtitre{animation:glisse .5s ease both}
+.ecran.actif .e-chiffre{animation:monte .7s cubic-bezier(.2,.9,.2,1.15) .12s both}
+.ecran.actif .e-texte{animation:glisse .55s ease .35s both}
+.ecran.actif .e-detail{animation:glisse .55s ease .55s both}
+.ecran.actif .e-story{animation:monte .7s ease .2s both}
+@keyframes glisse{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes monte{from{opacity:0;transform:translateY(40px) scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ecran.actif *{animation:none!important}.ecran{transition:none}}
+/* Zones de toucher */
+.zone{position:absolute;top:60px;bottom:0;z-index:4;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zone.precedent{left:0;width:33%}
+.zone.suivant{right:0;width:67%}
+.ecran[data-ecran="recap"].actif~.zone{display:none}
+/* Récapitulatif */
+[data-ecran="recap"]{justify-content:flex-start;padding-top:64px}
+[data-ecran="recap"] .ecran-corps{gap:8px;align-items:center;text-align:center}
+[data-ecran="recap"] .e-texte{font-size:26px}
+[data-ecran="recap"] .e-detail{font-size:17px}
+.e-story{width:auto;height:min(52dvh,560px);aspect-ratio:9/16;border:6px solid #fff;box-shadow:10px 14px 0 #0006;background:var(--paper);margin:8px 0 6px}
+.e-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.e-actions .bouton{cursor:pointer;font-size:.74rem}
+.f-encre .bouton.secondaire{color:var(--paper);border-color:var(--paper)}
+@media (min-width:700px){.stories{box-shadow:0 0 0 1px #ffffff22,0 30px 80px #000a}}

@@ -1,0 +1,98 @@
+/* SailStats — compléments au thème du portfolio */
+.recherche{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.recherche label{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.recherche-ligne{display:flex;gap:0;flex-wrap:wrap}
+.recherche input{flex:1 1 260px;min-width:0;font:500 17px var(--sans);padding:13px 14px;border:1px solid var(--line);border-right:0;background:#fff;color:var(--ink);border-radius:0}
+.recherche input:focus{outline:3px solid var(--yellow);outline-offset:0}
+.recherche .bouton{font-size:.8rem;cursor:pointer}
+.etapes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:360px}
+.etapes li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);padding:16px;box-shadow:8px 10px 0 #cbd9e2}
+.etapes li:nth-child(2){transform:rotate(-2deg);margin-left:24px}
+.etapes b{font:700 30px var(--display);color:var(--blue);letter-spacing:-.06em}
+@media (max-width:560px){.recherche input{border-right:1px solid var(--line)}.recherche .bouton{width:100%}}
+
+/* Bandeau de collecte */
+.bandeau{display:flex;gap:12px;align-items:center;margin:16px 0;padding:12px 16px;background:var(--mist);border:1px solid var(--line);border-left:6px solid var(--blue);font-size:.95rem}
+.bandeau.erreur{background:#fbe3da;border-left-color:var(--coral)}
+.voile-anim{display:inline-block;animation:tangue 1.6s ease-in-out infinite}
+@keyframes tangue{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.voile-anim{animation:none}}
+.attente .message{max-width:720px;margin:auto}
+.attente .message .bandeau{justify-content:center}
+
+/* Couverture du profil */
+.profil-cover .cover-title h1{font-size:clamp(50px,7vw,110px)}
+.profil-cover .actions{margin:20px 0 0}
+.pastille b{font:700 34px/1 var(--display)}
+.pastille span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+
+/* Sélecteur de saison */
+.saisons{max-width:1340px;width:100%;margin:-10px auto 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.saisons a{font:500 12px var(--mono);padding:7px 11px;border:1px solid var(--line);background:var(--paper);text-decoration:none}
+.saisons a:hover{background:#fff}
+.saisons a[aria-current]{background:var(--ink);color:var(--paper)}
+.saisons .maj{margin-left:auto}
+.lien{font:500 12px var(--mono);background:none;border:0;color:var(--blue);cursor:pointer;text-transform:uppercase;letter-spacing:.06em;padding:7px 4px}
+.lien:hover{text-decoration:underline}
+
+/* Meilleur résultat */
+.meilleur{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-top:22px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--yellow)}
+.meilleur .kicker{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.14em;width:100%}
+.meilleur b{font:700 2.4rem/1 var(--display);letter-spacing:-.05em}
+
+/* Tableaux */
+.tableau-defile{overflow-x:auto;margin:16px 0}
+.donnees{border-collapse:collapse;width:100%;min-width:520px;background:var(--panel)}
+.donnees th,.donnees td{border-bottom:1px solid #1e252b33;padding:9px 10px;text-align:left;vertical-align:top}
+.donnees thead th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);background:var(--paper)}
+.donnees td{font-family:var(--mono)}
+.donnees tbody th{font-weight:600}
+.donnees tbody th small{color:var(--muted);font-weight:400}
+.donnees tr.meilleure{background:#f1f2cf}
+.top-liste{padding-left:0;list-style:none;margin:0;border-top:1px solid var(--line)}
+.top-liste li{padding:9px 0;border-bottom:1px solid #1e252b33}
+.top-liste b{font-family:var(--display);margin-right:6px}
+.top-liste small{color:var(--muted)}
+.deux>div>h3:first-child{margin-top:1.2em}
+
+/* Graphiques */
+.figure{margin:8px 0 18px}
+.graphe{width:100%;height:auto;background:var(--panel);border:1px solid var(--line)}
+.graphe .base{stroke:var(--line)}
+.graphe .grille{stroke:var(--line);stroke-opacity:.15}
+.graphe .serie0{fill:var(--blue)}
+.graphe .serie1{fill:var(--coral)}
+.graphe .valeur,.graphe .etiquette-point{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle}
+.graphe .etiquette{font:12px var(--mono);fill:var(--muted);text-anchor:middle}
+.graphe .axe{font:11px var(--mono);fill:var(--muted);text-anchor:end}
+.graphe .courbe{fill:none;stroke:var(--blue);stroke-width:3}
+.graphe .point{fill:var(--paper);stroke:var(--blue);stroke-width:3}
+.legende{display:flex;gap:16px;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.pastille-serie{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.pastille-serie.serie0{background:var(--blue)}.pastille-serie.serie1{background:var(--coral)}
+.horizontales{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.horizontales li{display:grid;grid-template-columns:minmax(120px,220px) 1fr 70px;gap:12px;align-items:center}
+.h-nom{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-barre svg{display:block;width:100%;height:16px;background:#1e252b12}
+.h-barre rect{fill:var(--blue)}
+.h-val{font:12px var(--mono);text-align:right}
+
+/* Recherche */
+.candidats{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.candidat{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line);text-decoration:none}
+.candidat:hover{background:var(--panel)}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--mist);color:var(--blue);display:flex;align-items:center;justify-content:center;font:700 18px var(--display)}
+.c-corps{display:flex;flex-direction:column}
+.c-corps b{font-size:1.1rem}
+.c-corps small,.c-meta{color:var(--muted)}
+.c-meta{font:11px var(--mono);text-align:right}
+.texte{max-width:75ch}
+.texte li{margin:6px 0}
+
+@media (max-width:820px){
+  .horizontales li{grid-template-columns:1fr 60px}
+  .h-barre{grid-column:1/-1;grid-row:2}
+  .candidat{grid-template-columns:44px 1fr}
+  .c-meta{grid-column:2;text-align:left}
+  .saisons{padding:0 4px}
+}
