@@ -62,19 +62,19 @@ pub fn ecrans(p: &Profil, t: &Tableau, precedente: Option<&Tableau>, periode: Pe
     let g = &t.generales;
     let h = &t.habitudes;
     let mut v = vec![];
-    let quand = match periode { Periode::Annee(a) => format!("en {a}"), Periode::Total => "depuis le début".into() };
+    let quand = match periode { Periode::Annee(a) => if crate::langue::en() { format!("in {a}") } else { format!("en {a}") }, Periode::Total => (crate::langue::t("depuis le début", "since the beginning")).into() };
     v.push(match periode {
-        Periode::Annee(a) => ecran("intro", Fond::Bleu, format!("DevStats · Wrapped {a}"), None, format!("Ton année {a} sur GitHub"), Some(format!("@{}", p.login))),
-        Periode::Total => ecran("intro", Fond::Bleu, "DevStats · Wrapped", None, "Toute ton histoire sur GitHub", Some(format!("@{}", p.login))),
+        Periode::Annee(a) => ecran("intro", Fond::Bleu, format!("DevStats · Wrapped {a}"), None, if crate::langue::en() { format!("Your {a} on GitHub") } else { format!("Ton année {a} sur GitHub") }, Some(format!("@{}", p.login))),
+        Periode::Total => ecran("intro", Fond::Bleu, "DevStats · Wrapped", None, crate::langue::t("Toute ton histoire sur GitHub", "Your whole story on GitHub"), Some(format!("@{}", p.login))),
     });
     if periode == Periode::Total {
         if let Some(c) = p.cree_le.filter(|_| g.contributions > 0) {
-            let premier = t.depots.premier.as_ref().map(|d| format!("Ton plus ancien dépôt public : {}.", d.nom()));
-            v.push(ecran("premiere", Fond::Encre, "Ton premier pas", Some(c.year().to_string()), "l'année de ton arrivée sur GitHub", premier));
+            let premier = t.depots.premier.as_ref().map(|d| if crate::langue::en() { format!("Your oldest public repository: {}.", d.nom()) } else { format!("Ton plus ancien dépôt public : {}.", d.nom()) });
+            v.push(ecran("premiere", Fond::Encre, crate::langue::t("Ton premier pas", "Your first step"), Some(c.year().to_string()), crate::langue::t("l'année de ton arrivée sur GitHub", "the year you joined GitHub"), premier));
         }
         let actives = t.progression.annees.iter().filter(|a| a.contributions > 0).count() as u64;
         if actives > 0 {
-            v.push(ecran("annees", Fond::Menthe, "Fidèle au poste", Some(actives.to_string()), if actives > 1 { "années d'activité" } else { "année d'activité" }, g.annee_record.map(|(a, n)| format!("Ton année record : {a}, avec {}.", pluriel(n, "contribution", "contributions")))));
+            v.push(ecran("annees", Fond::Menthe, crate::langue::t("Fidèle au poste", "Still going strong"), Some(actives.to_string()), if actives > 1 { crate::langue::t("années d'activité", "years of activity") } else { crate::langue::t("année d'activité", "year of activity") }, g.annee_record.map(|(a, n)| if crate::langue::en() { format!("Your record year: {a}, with {}.", pluriel(n, "contribution", "contributions")) } else { format!("Ton année record : {a}, avec {}.", pluriel(n, "contribution", "contributions")) })));
         }
     }
     if g.contributions > 0 {
@@ -82,64 +82,64 @@ pub fn ecrans(p: &Profil, t: &Tableau, precedente: Option<&Tableau>, periode: Pe
         if let (Periode::Annee(a), Some(pr)) = (periode, precedente) {
             let avant = pr.generales.contributions;
             if avant > 0 {
-                d.push(format!("{} par rapport à {}", super::profil::signe((g.contributions as f64 - avant as f64) / avant as f64 * 100.0), a - 1));
+                d.push(if crate::langue::en() { format!("{} compared with {}", super::profil::signe((g.contributions as f64 - avant as f64) / avant as f64 * 100.0), a - 1) } else { format!("{} par rapport à {}", super::profil::signe((g.contributions as f64 - avant as f64) / avant as f64 * 100.0), a - 1) });
             }
         }
-        v.push(ecran("contributions", Fond::Corail, format!("Ton activité {quand}"), Some(milliers(g.contributions as u64)), if g.contributions > 1 { "contributions" } else { "contribution" }, Some(d.join(". ") + ".")));
+        v.push(ecran("contributions", Fond::Corail, if crate::langue::en() { format!("Your activity {quand}") } else { format!("Ton activité {quand}") }, Some(milliers(g.contributions as u64)), if g.contributions > 1 { "contributions" } else { "contribution" }, Some(d.join(". ") + ".")));
     }
     if g.jours_actifs > 0 {
-        let serie = g.serie_bornes.map(|(a, b)| format!("Plus longue série : {} ({}).", pluriel(g.serie, "jour", "jours"), dates(a, b)));
-        v.push(ecran("jours", Fond::Menthe, "Présent", Some(milliers(g.jours_actifs as u64)), if g.jours_actifs > 1 { "jours actifs" } else { "jour actif" }, serie));
+        let serie = g.serie_bornes.map(|(a, b)| if crate::langue::en() { format!("Longest streak: {} ({}).", pluriel(g.serie, crate::langue::t("jour", "day"), crate::langue::t("jours", "days")), dates(a, b)) } else { format!("Plus longue série : {} ({}).", pluriel(g.serie, crate::langue::t("jour", "day"), crate::langue::t("jours", "days")), dates(a, b)) });
+        v.push(ecran("jours", Fond::Menthe, crate::langue::t("Présent", "Showing up"), Some(milliers(g.jours_actifs as u64)), if g.jours_actifs > 1 { crate::langue::t("jours actifs", "active days") } else { crate::langue::t("jour actif", "active day") }, serie));
     }
     if let Some(j) = h.jour_favori {
         let mut d = vec![];
-        if let Some(x) = h.heure_favorite { d.push(format!("Ton heure : ≈ {x} h (heure de Paris)")); }
-        d.push(format!("{} le week-end", pct(Some(h.weekend.1))));
-        v.push(ecran("habitudes", Fond::Jaune, "Ton jour de code", Some(nom_jour(j).to_string()), "ton jour favori", Some(d.join(" · ") + ".")));
+        if let Some(x) = h.heure_favorite { d.push(if crate::langue::en() { format!("Your hour: ≈ {x}:00 (Paris time)") } else { format!("Ton heure : ≈ {x} h (heure de Paris)") }); }
+        d.push(if crate::langue::en() { format!("{} at weekends", pct(Some(h.weekend.1))) } else { format!("{} le week-end", pct(Some(h.weekend.1))) });
+        v.push(ecran("habitudes", Fond::Jaune, crate::langue::t("Ton jour de code", "Your coding day"), Some(nom_jour(j).to_string()), crate::langue::t("ton jour favori", "your favourite day"), Some(d.join(" · ") + ".")));
     }
     if let Some((j, n)) = h.plus_grosse_journee {
-        v.push(ecran("record", Fond::Encre, "Ton record", Some(milliers(n as u64)), if n > 1 { "contributions en une journée" } else { "contribution en une journée" }, Some(format!("Le {}.", dates(j, j)))));
+        v.push(ecran("record", Fond::Encre, crate::langue::t("Ton record", "Your record"), Some(milliers(n as u64)), if n > 1 { crate::langue::t("contributions en une journée", "contributions in one day") } else { crate::langue::t("contribution en une journée", "contribution in one day") }, Some(if crate::langue::en() { format!("On {}.", dates(j, j)) } else { format!("Le {}.", dates(j, j)) })));
     }
     if let Some(l) = &t.langages.favori {
         let autres: Vec<&str> = match periode {
             Periode::Annee(a) => t.langages.par_annee.iter().find(|x| x.0 == a).map(|x| x.1.iter().skip(1).take(3).map(|y| y.0.as_str()).collect()).unwrap_or_default(),
             Periode::Total => t.langages.repartition.iter().skip(1).take(3).map(|y| y.0.as_str()).collect(),
         };
-        let detail = if autres.is_empty() { None } else { Some(format!("Et aussi : {}.", autres.join(", "))) };
-        v.push(ecran("langage", Fond::Bleu, "Ton langage", Some(l.clone()), pluriel(t.langages.nb, "langage au total", "langages au total"), detail));
+        let detail = if autres.is_empty() { None } else { Some(if crate::langue::en() { format!("Also: {}.", autres.join(", ")) } else { format!("Et aussi : {}.", autres.join(", ")) }) };
+        v.push(ecran("langage", Fond::Bleu, crate::langue::t("Ton langage", "Your language"), Some(l.clone()), pluriel(t.langages.nb, crate::langue::t("langage au total", "language in total"), crate::langue::t("langages au total", "languages in total")), detail));
     }
     let nb_depots = match periode { Periode::Total => t.depots.liste.len() as u32, Periode::Annee(_) => t.depots.crees };
     if nb_depots > 0 {
-        let etoile = t.depots.plus_etoile.as_ref().map(|d| format!("{} au total · ta star : {} ({}).", pluriel(g.etoiles, "étoile", "étoiles"), d.nom(), pluriel(d.etoiles, "étoile", "étoiles")));
-        let texte = match periode { Periode::Total => if nb_depots > 1 { "dépôts publics" } else { "dépôt public" }, Periode::Annee(_) => if nb_depots > 1 { "nouveaux dépôts" } else { "nouveau dépôt" } };
-        v.push(ecran("depots", Fond::Brume, "Tes projets", Some(milliers(nb_depots as u64)), texte, etoile));
+        let etoile = t.depots.plus_etoile.as_ref().map(|d| if crate::langue::en() { format!("{} in total · your star: {} ({}).", pluriel(g.etoiles, crate::langue::t("étoile", "star"), crate::langue::t("étoiles", "stars")), d.nom(), pluriel(d.etoiles, crate::langue::t("étoile", "star"), crate::langue::t("étoiles", "stars"))) } else { format!("{} au total · ta star : {} ({}).", pluriel(g.etoiles, crate::langue::t("étoile", "star"), crate::langue::t("étoiles", "stars")), d.nom(), pluriel(d.etoiles, crate::langue::t("étoile", "star"), crate::langue::t("étoiles", "stars"))) });
+        let texte = match periode { Periode::Total => if nb_depots > 1 { crate::langue::t("dépôts publics", "public repositories") } else { crate::langue::t("dépôt public", "public repository") }, Periode::Annee(_) => if nb_depots > 1 { crate::langue::t("nouveaux dépôts", "new repositories") } else { crate::langue::t("nouveau dépôt", "new repository") } };
+        v.push(ecran("depots", Fond::Brume, crate::langue::t("Tes projets", "Your projects"), Some(milliers(nb_depots as u64)), texte, etoile));
     }
     if let Some(c) = t.collab.as_ref().filter(|c| c.nb > 0 || c.prs_externes > 0) {
-        let detail = (c.prs_externes > 0).then(|| format!("{} dans les dépôts des autres.", pluriel(c.prs_externes, "pull request fusionnée", "pull requests fusionnées")));
-        v.push(ecran("collab", Fond::Jaune, "En équipe", Some(format!("≈ {}", milliers(c.nb as u64))), if c.nb > 1 { "collaborateurs" } else { "collaborateur" }, detail));
+        let detail = (c.prs_externes > 0).then(|| if crate::langue::en() { format!("{} in other people's repositories.", pluriel(c.prs_externes, crate::langue::t("pull request fusionnée", "merged pull request"), crate::langue::t("pull requests fusionnées", "merged pull requests"))) } else { format!("{} dans les dépôts des autres.", pluriel(c.prs_externes, crate::langue::t("pull request fusionnée", "merged pull request"), crate::langue::t("pull requests fusionnées", "merged pull requests"))) });
+        v.push(ecran("collab", Fond::Jaune, crate::langue::t("En équipe", "Teamwork"), Some(format!("≈ {}", milliers(c.nb as u64))), if c.nb > 1 { crate::langue::t("collaborateurs", "collaborators") } else { crate::langue::t("collaborateur", "collaborator") }, detail));
     }
     if g.contributions > 0 {
-        v.push(ecran("archetype", Fond::Corail, "Ton profil de développeur", Some(t.archetype.titre().to_string()), t.archetype.phrase(), None));
+        v.push(ecran("archetype", Fond::Corail, crate::langue::t("Ton profil de développeur", "Your developer profile"), Some(t.archetype.titre().to_string()), t.archetype.phrase(), None));
     }
-    v.push(ecran("recap", Fond::Encre, "À partager", None, "Ta story est prête", Some("Télécharge-la ou partage-la directement.".into())));
+    v.push(ecran("recap", Fond::Encre, crate::langue::t("À partager", "To share"), None, crate::langue::t("Ta story est prête", "Your story is ready"), Some((crate::langue::t("Télécharge-la ou partage-la directement.", "Download it or share it directly.")).into())));
     v
 }
 
 pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> String {
-    let base = format!("/u/{}", p.login);
+    let base = format!("{}/u/{}", crate::langue::p(), p.login);
     let c = cle(periode);
     let png = format!("{base}/story/{c}.png");
     let nom_fichier = format!("devstats-{}-{c}.png", p.login);
-    let titre_page = match periode { Periode::Annee(a) => format!("Wrapped {a} de @{} — DevStats", p.login), Periode::Total => format!("Wrapped de @{} — DevStats", p.login) };
+    let titre_page = match periode { Periode::Annee(a) => if crate::langue::en() { format!("@{}'s {a} Wrapped — DevStats", p.login) } else { format!("Wrapped {a} de @{} — DevStats", p.login) }, Periode::Total => if crate::langue::en() { format!("@{}'s Wrapped — DevStats", p.login) } else { format!("Wrapped de @{} — DevStats", p.login) } };
     let corps: Markup = html! {
         (DOCTYPE)
-        html lang="fr" {
+        html lang=(crate::langue::t("fr", "en")) {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
                 title { (titre_page) }
                 meta name="robots" content="noindex";
-                meta name="description" content="Le GitHub Wrapped, à partager.";
+                meta name="description" content=(crate::langue::t("Le GitHub Wrapped, à partager.", "The GitHub Wrapped, to share."));
                 meta property="og:title" content=(titre_page);
                 meta property="og:image" content={ (crate::SITE) (png) };
                 meta property="og:type" content="website";
@@ -152,7 +152,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
             body.wrapped {
                 main.stories #stories data-png=(png) data-nom=(nom_fichier) {
                     div.barres aria-hidden="true" { @for _ in ecrans { span { i {} } } }
-                    a.fermer href=(base) aria-label="Fermer le Wrapped" { "×" }
+                    a.fermer href=(base) aria-label=(crate::langue::t("Fermer le Wrapped", "Close the Wrapped")) { "×" }
                     @for (i, e) in ecrans.iter().enumerate() {
                         section class={"ecran " (e.fond.classe())} data-ecran=(e.cle) aria-hidden=[(i > 0).then_some("true")] {
                             div.ecran-corps {
@@ -163,22 +163,22 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
                                 @if !e.texte.is_empty() { p.e-texte { (e.texte) } }
                                 @if let Some(d) = &e.detail { p.e-detail { (d) } }
                                 @if e.cle == "recap" {
-                                    img.e-story src=(png) alt="Ta story DevStats" width="1080" height="1920";
+                                    img.e-story src=(png) alt=(crate::langue::t("Ta story DevStats", "Your DevStats story")) width="1080" height="1920";
                                     div.e-actions {
-                                        button.bouton #partager type="button" hidden { "Partager" }
-                                        a.bouton.secondaire #telecharger href=(png) download=(nom_fichier) { "Télécharger" }
-                                        a.bouton.secondaire href=(base) { "Voir toutes mes stats" }
+                                        button.bouton #partager type="button" hidden { (crate::langue::t("Partager", "Share")) }
+                                        a.bouton.secondaire #telecharger href=(png) download=(nom_fichier) { (crate::langue::t("Télécharger", "Download")) }
+                                        a.bouton.secondaire href=(base) { (crate::langue::t("Voir toutes mes stats", "See all my stats")) }
                                     }
                                     @if !cartes.is_empty() {
-                                        p.e-cartes { "Cartes carrées : " @for (i, k) in cartes.iter().enumerate() { @if i > 0 { " · " } a href={ (base) "/carte/" (c) "/" (k) ".png" } download={ "devstats-" (p.login) "-" (c) "-" (k) ".png" } { (libelle_carte(k)) } } }
+                                        p.e-cartes { (crate::langue::t("Cartes carrées : ", "Square cards: ")) @for (i, k) in cartes.iter().enumerate() { @if i > 0 { " · " } a href={ (base) "/carte/" (c) "/" (k) ".png" } download={ "devstats-" (p.login) "-" (c) "-" (k) ".png" } { (libelle_carte(k)) } } }
                                     }
                                 }
                             }
                             p.e-marque { "DEV" b { "STATS." } " " span { "@" (p.login) } }
                         }
                     }
-                    button.zone.precedent type="button" aria-label="Écran précédent" {}
-                    button.zone.suivant type="button" aria-label="Écran suivant" {}
+                    button.zone.precedent type="button" aria-label=(crate::langue::t("Écran précédent", "Previous screen")) {}
+                    button.zone.suivant type="button" aria-label=(crate::langue::t("Écran suivant", "Next screen")) {}
                 }
                 script src=(url("js/wrapped.js")) {}
             }
@@ -190,13 +190,13 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
 pub fn libelle_carte(k: &str) -> &'static str {
     match k {
         "contributions" => "contributions",
-        "langage" => "langage",
-        "serie" => "série",
-        "journee" => "record du jour",
-        "etoiles" => "étoiles",
-        "habitudes" => "habitudes",
-        "annee" => "année",
-        "chaleur" => "calendrier",
-        _ => "carte",
+        "langage" => crate::langue::t("langage", "language"),
+        "serie" => crate::langue::t("série", "streak"),
+        "journee" => crate::langue::t("record du jour", "best day"),
+        "etoiles" => crate::langue::t("étoiles", "stars"),
+        "habitudes" => crate::langue::t("habitudes", "habits"),
+        "annee" => crate::langue::t("année", "year"),
+        "chaleur" => crate::langue::t("calendrier", "calendar"),
+        _ => crate::langue::t("carte", "card"),
     }
 }

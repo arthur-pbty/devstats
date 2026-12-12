@@ -9,6 +9,7 @@ pub mod recherche;
 pub mod stats;
 pub mod http;
 pub mod images;
+pub mod langue;
 pub mod web;
 
 pub use web::{app, AppState};

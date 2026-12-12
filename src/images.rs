@@ -1,7 +1,7 @@
 //! Images à partager : story 1080×1920 et cartes 1080×1080, gabarits SVG remplis côté serveur, rendus en PNG par resvg.
 
 use crate::model::{Annee, Profil};
-use crate::stats::calendrier::{nom_jour, MOIS};
+use crate::stats::calendrier::{nom_jour, nom_mois};
 use crate::stats::{Periode, Tableau};
 use crate::web::composants::{dates, milliers};
 use anyhow::{Context, Result};
@@ -145,22 +145,22 @@ fn taille_valeur(v: &str, grande: f64) -> (f64, usize) {
 /// Chiffres de la story : (valeur, libellé), sans zéro sauf les contributions.
 fn tuiles(t: &Tableau) -> Vec<(String, String)> {
     let g = &t.generales;
-    let mut v = vec![(milliers(g.contributions as u64), if g.contributions > 1 { "Contributions".into() } else { "Contribution".into() })];
+    let mut v = vec![(milliers(g.contributions as u64), if g.contributions > 1 { "Contributions".into() } else { (crate::langue::t("Contribution", "Contribution")).into() })];
     if let Some(l) = &t.langages.favori {
-        v.push((l.clone(), "Langage favori".into()));
+        v.push((l.clone(), (crate::langue::t("Langage favori", "Favourite language")).into()));
     }
     let n = t.depots.liste.len() as u64;
     if n > 0 {
-        v.push((milliers(n), if n > 1 { "Dépôts".into() } else { "Dépôt".into() }));
+        v.push((milliers(n), if n > 1 { (crate::langue::t("Dépôts", "Repositories")).into() } else { (crate::langue::t("Dépôt", "Repository")).into() }));
     }
     if g.etoiles > 0 {
-        v.push((milliers(g.etoiles as u64), if g.etoiles > 1 { "Étoiles".into() } else { "Étoile".into() }));
+        v.push((milliers(g.etoiles as u64), if g.etoiles > 1 { (crate::langue::t("Étoiles", "Stars")).into() } else { (crate::langue::t("Étoile", "Star")).into() }));
     }
     if let Some((_, n)) = t.habitudes.plus_grosse_journee {
-        v.push((milliers(n as u64), "Record en un jour".into()));
+        v.push((milliers(n as u64), (crate::langue::t("Record en un jour", "Best day")).into()));
     }
     if g.serie > 0 {
-        v.push((milliers(g.serie as u64), "Jours de série".into()));
+        v.push((milliers(g.serie as u64), (crate::langue::t("Jours de série", "Day streak")).into()));
     }
     v
 }
@@ -220,14 +220,14 @@ pub fn story_svg(p: &Profil, t: &Tableau, periode: Periode, annees: &[Annee], av
         match (periode, annee_de(periode, annees)) {
             (Periode::Annee(a), Some(_)) => {
                 let _ = write!(s, r#"<rect x="{M}" y="{y:.0}" width="{}" height="{bande}" fill="{ENCRE}"/>"#, W - 2.0 * M);
-                texte(&mut s, M + 40.0, y + 55.0, MONO, 24.0, 500, JAUNE, r#"letter-spacing="4""#, &format!("CHAQUE JOUR DE {a}"));
+                texte(&mut s, M + 40.0, y + 55.0, MONO, 24.0, 500, JAUNE, r#"letter-spacing="4""#, &if crate::langue::en() { format!("EVERY DAY OF {a}") } else { format!("CHAQUE JOUR DE {a}") });
                 let jours = annees.iter().find(|x| x.annee == a).map(|x| x.jours.as_slice()).unwrap_or(&[]);
                 chaleur(&mut s, jours, a, M + 36.0, y + 90.0, 14.0, true);
             }
             _ => {
                 if let Some((a, n)) = t.generales.annee_record {
                     let _ = write!(s, r#"<rect x="{M}" y="{y:.0}" width="{}" height="{bande}" fill="{ENCRE}"/><rect x="{M}" y="{y:.0}" width="16" height="{bande}" fill="{JAUNE}"/>"#, W - 2.0 * M);
-                    texte(&mut s, M + 50.0, y + 60.0, MONO, 24.0, 500, JAUNE, r#"letter-spacing="4""#, "MEILLEURE ANNÉE");
+                    texte(&mut s, M + 50.0, y + 60.0, MONO, 24.0, 500, JAUNE, r#"letter-spacing="4""#, crate::langue::t("MEILLEURE ANNÉE", "BEST YEAR"));
                     texte(&mut s, M + 48.0, y + 170.0, DISPLAY, 120.0, 700, PAPIER, r#"letter-spacing="-4""#, &a.to_string());
                     texte(&mut s, M + 400.0, y + 165.0, SANS, 40.0, 400, PAPIER, "", &format!("{} contributions", milliers(n as u64)));
                 }
@@ -244,21 +244,21 @@ pub fn carte_svg(cle: &str, p: &Profil, t: &Tableau, periode: Periode, annees: &
     let g = &t.generales;
     let hb = &t.habitudes;
     let (titre, valeur, libelle, detail): (&str, String, String, Option<String>) = match cle {
-        "contributions" if g.contributions > 0 => ("Ton activité", milliers(g.contributions as u64), "contributions".into(), Some(format!("{} commits · {} pull requests · {} issues", milliers(g.commits as u64), g.prs, g.issues))),
-        "langage" => ("Ton langage", t.langages.favori.clone()?, format!("{} langages au total", t.langages.nb), None),
-        "serie" if g.serie > 0 => ("Ta plus longue série", milliers(g.serie as u64), if g.serie > 1 { "jours d'affilée".into() } else { "jour".into() }, g.serie_bornes.map(|(a, b)| dates(a, b))),
+        "contributions" if g.contributions > 0 => ((crate::langue::t("Ton activité", "Your activity")), milliers(g.contributions as u64), "contributions".into(), Some(format!("{} commits · {} pull requests · {} issues", milliers(g.commits as u64), g.prs, g.issues))),
+        "langage" => ((crate::langue::t("Ton langage", "Your language")), t.langages.favori.clone()?, (if crate::langue::en() { format!("{} languages in total", t.langages.nb) } else { format!("{} langages au total", t.langages.nb) }), None),
+        "serie" if g.serie > 0 => ((crate::langue::t("Ta plus longue série", "Your longest streak")), milliers(g.serie as u64), if g.serie > 1 { (crate::langue::t("jours d'affilée", "days in a row")).into() } else { (crate::langue::t("jour", "day")).into() }, g.serie_bornes.map(|(a, b)| dates(a, b))),
         "journee" => {
             let (j, n) = hb.plus_grosse_journee?;
-            ("Ton record", milliers(n as u64), "contributions en une journée".into(), Some(dates(j, j)))
+            ((crate::langue::t("Ton record", "Your record")), milliers(n as u64), (crate::langue::t("contributions en une journée", "contributions in one day")).into(), Some(dates(j, j)))
         }
-        "etoiles" if g.etoiles > 0 => ("Tes étoiles", milliers(g.etoiles as u64), "étoiles reçues".into(), t.depots.plus_etoile.as_ref().map(|d| format!("dont {} sur {}", d.etoiles, tronquer(d.nom(), 26)))),
-        "habitudes" => ("Ton jour de code", nom_jour(hb.jour_favori?).to_string(), "ton jour favori".into(), Some(match hb.heure_favorite { Some(h) => format!("vers {h} h (heure de Paris) · {} % le week-end", hb.weekend.1.round()), None => format!("{} % le week-end", hb.weekend.1.round()) })),
+        "etoiles" if g.etoiles > 0 => ((crate::langue::t("Tes étoiles", "Your stars")), milliers(g.etoiles as u64), (crate::langue::t("étoiles reçues", "stars received")).into(), t.depots.plus_etoile.as_ref().map(|d| if crate::langue::en() { format!("{} of them on {}", d.etoiles, tronquer(d.nom(), 26)) } else { format!("dont {} sur {}", d.etoiles, tronquer(d.nom(), 26)) })),
+        "habitudes" => ((crate::langue::t("Ton jour de code", "Your coding day")), nom_jour(hb.jour_favori?).to_string(), (crate::langue::t("ton jour favori", "your favourite day")).into(), Some(match hb.heure_favorite { Some(h) => if crate::langue::en() { format!("around {h}:00 (Paris time) · {}% at weekends", hb.weekend.1.round()) } else { format!("vers {h} h (heure de Paris) · {} % le week-end", hb.weekend.1.round()) }, None => if crate::langue::en() { format!("{}% at weekends", hb.weekend.1.round()) } else { format!("{} % le week-end", hb.weekend.1.round()) } })),
         "annee" => match periode {
             Periode::Total => {
                 let (a, n) = g.annee_record?;
-                ("Ta meilleure année", a.to_string(), format!("{} contributions", milliers(n as u64)), None)
+                ((crate::langue::t("Ta meilleure année", "Your best year")), a.to_string(), format!("{} contributions", milliers(n as u64)), None)
             }
-            Periode::Annee(a) if g.contributions > 0 => ("Ton année", a.to_string(), format!("{} contributions", milliers(g.contributions as u64)), Some(format!("{} jours actifs{}", g.jours_actifs, hb.mois_record.map(|(_, m, _)| format!(" · record en {}", MOIS[(m - 1) as usize])).unwrap_or_default()))),
+            Periode::Annee(a) if g.contributions > 0 => ((crate::langue::t("Ton année", "Your year")), a.to_string(), format!("{} contributions", milliers(g.contributions as u64)), Some(if crate::langue::en() { format!("{} active days{}", g.jours_actifs, hb.mois_record.map(|(_, m, _)| if crate::langue::en() { format!(" · best month {}", nom_mois(m)) } else { format!(" · record en {}", nom_mois(m)) }).unwrap_or_default()) } else { format!("{} jours actifs{}", g.jours_actifs, hb.mois_record.map(|(_, m, _)| if crate::langue::en() { format!(" · best month {}", nom_mois(m)) } else { format!(" · record en {}", nom_mois(m)) }).unwrap_or_default()) })),
             _ => return None,
         },
         "chaleur" => {
@@ -267,7 +267,7 @@ pub fn carte_svg(cle: &str, p: &Profil, t: &Tableau, periode: Periode, annees: &
             if x.contributions() == 0 {
                 return None;
             }
-            ("Chaque jour", a.to_string(), format!("{} contributions", milliers(x.contributions() as u64)), None)
+            ((crate::langue::t("Chaque jour", "Every day")), a.to_string(), format!("{} contributions", milliers(x.contributions() as u64)), None)
         }
         _ => return None,
     };

@@ -79,31 +79,31 @@ impl Archetype {
 
     pub fn titre(self) -> &'static str {
         match self {
-            Archetype::OiseauDeNuit => "Oiseau de nuit",
-            Archetype::LeveTot => "Lève-tôt",
-            Archetype::GuerrierDuWeekend => "Guerrier du week-end",
-            Archetype::Marathonien => "Marathonien",
-            Archetype::Polyglotte => "Polyglotte",
+            Archetype::OiseauDeNuit => crate::langue::t("Oiseau de nuit", "Night owl"),
+            Archetype::LeveTot => crate::langue::t("Lève-tôt", "Early bird"),
+            Archetype::GuerrierDuWeekend => crate::langue::t("Guerrier du week-end", "Weekend warrior"),
+            Archetype::Marathonien => crate::langue::t("Marathonien", "Marathoner"),
+            Archetype::Polyglotte => crate::langue::t("Polyglotte", "Polyglot"),
             Archetype::Star => "Star",
-            Archetype::Architecte => "Architecte",
-            Archetype::Contributeur => "Contributeur",
-            Archetype::Regulier => "Régulier",
-            Archetype::Explorateur => "Explorateur",
+            Archetype::Architecte => crate::langue::t("Architecte", "Architect"),
+            Archetype::Contributeur => crate::langue::t("Contributeur", "Contributor"),
+            Archetype::Regulier => crate::langue::t("Régulier", "Steady"),
+            Archetype::Explorateur => crate::langue::t("Explorateur", "Explorer"),
         }
     }
 
     pub fn phrase(self) -> &'static str {
         match self {
-            Archetype::OiseauDeNuit => "Tes meilleurs commits arrivent quand tout le monde dort.",
-            Archetype::LeveTot => "Le café à peine servi, tu as déjà poussé du code.",
-            Archetype::GuerrierDuWeekend => "La semaine, c'est pour les autres : ton code vit le week-end.",
-            Archetype::Marathonien => "Jour après jour, sans lâcher : ta série parle pour toi.",
-            Archetype::Polyglotte => "Un langage ne suffit pas : tu les parles presque tous.",
-            Archetype::Star => "Tes projets brillent : les étoiles s'accumulent.",
-            Archetype::Architecte => "Une idée, un dépôt : tu construis sans arrêt.",
-            Archetype::Contributeur => "Ton code vit aussi dans les projets des autres.",
-            Archetype::Regulier => "Présent, encore et encore : la régularité est ta force.",
-            Archetype::Explorateur => "Tu tâtes le terrain, un commit après l'autre.",
+            Archetype::OiseauDeNuit => crate::langue::t("Tes meilleurs commits arrivent quand tout le monde dort.", "Your best commits land while everyone else is asleep."),
+            Archetype::LeveTot => crate::langue::t("Le café à peine servi, tu as déjà poussé du code.", "Coffee barely poured and you've already pushed code."),
+            Archetype::GuerrierDuWeekend => crate::langue::t("La semaine, c'est pour les autres : ton code vit le week-end.", "Weekdays are for others: your code lives at the weekend."),
+            Archetype::Marathonien => crate::langue::t("Jour après jour, sans lâcher : ta série parle pour toi.", "Day after day, never letting go: your streak speaks for you."),
+            Archetype::Polyglotte => crate::langue::t("Un langage ne suffit pas : tu les parles presque tous.", "One language isn't enough: you speak almost all of them."),
+            Archetype::Star => crate::langue::t("Tes projets brillent : les étoiles s'accumulent.", "Your projects shine: the stars keep piling up."),
+            Archetype::Architecte => crate::langue::t("Une idée, un dépôt : tu construis sans arrêt.", "One idea, one repository: you never stop building."),
+            Archetype::Contributeur => crate::langue::t("Ton code vit aussi dans les projets des autres.", "Your code also lives in other people's projects."),
+            Archetype::Regulier => crate::langue::t("Présent, encore et encore : la régularité est ta force.", "There, again and again: consistency is your strength."),
+            Archetype::Explorateur => crate::langue::t("Tu tâtes le terrain, un commit après l'autre.", "You're testing the waters, one commit at a time."),
         }
     }
 }

@@ -7,7 +7,7 @@
     var texte = document.getElementById('bandeau-texte');
     var avant = null;
     var suivre = function () {
-      fetch('/u/' + encodeURIComponent(login) + '/etat', { cache: 'no-store' })
+      fetch((document.documentElement.lang === 'en' ? '/en' : '') + '/u/' + encodeURIComponent(login) + '/etat', { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (texte && j.texte) texte.textContent = j.texte;
@@ -36,7 +36,7 @@
         x.hidden = !ok;
         if (ok) n++;
       });
-      form.compte.value = n + (n > 1 ? ' dépôts' : ' dépôt');
+      form.compte.value = document.documentElement.lang === 'en' ? n + (n > 1 ? ' repositories' : ' repository') : n + (n > 1 ? ' dépôts' : ' dépôt');
     };
     form.addEventListener('change', appliquer);
     appliquer();

@@ -43,6 +43,17 @@ pub fn annee_paris(t: DateTime<Utc>) -> i32 {
 pub const JOURS: [&str; 7] = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 pub const MOIS: [&str; 12] = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
+pub const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+pub const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/// Nom du jour dans la langue de la requête.
 pub fn nom_jour(w: Weekday) -> &'static str {
-    JOURS[w.num_days_from_monday() as usize]
+    let i = w.num_days_from_monday() as usize;
+    if crate::langue::en() { DAYS[i] } else { JOURS[i] }
+}
+
+/// Nom du mois (1 à 12) dans la langue de la requête.
+pub fn nom_mois(m: u32) -> &'static str {
+    let i = (m as usize).saturating_sub(1).min(11);
+    if crate::langue::en() { MONTHS[i] } else { MOIS[i] }
 }

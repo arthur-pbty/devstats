@@ -58,7 +58,7 @@ pub fn courbe_relative(titre: &str, points: &[(String, Option<f64>)]) -> Option<
     let ligne: Vec<String> = pts.iter().map(|(i, _, r)| format!("{:.1},{:.1}", x(*i), y(*r))).collect();
     svg += &format!(r#"<polyline class="courbe" points="{}"/>"#, ligne.join(" "));
     for (i, e, r) in &pts {
-        let t = format!("top {} %", ((r * 100.0).round() as i64).max(1));
+        let t = if crate::langue::en() { format!("top {}%", ((r * 100.0).round() as i64).max(1)) } else { format!("top {} %", ((r * 100.0).round() as i64).max(1)) };
         svg += &format!(r#"<circle class="point" cx="{:.1}" cy="{:.1}" r="5"><title>{} : {t}</title></circle><text class="etiquette-point" x="{:.1}" y="{:.1}">{t}</text>"#, x(*i), y(*r), echapper(e), x(*i), y(*r) - 11.0);
     }
     for (i, (e, _)) in points.iter().enumerate() {
@@ -118,7 +118,7 @@ pub fn chaleur(jours: &[(chrono::NaiveDate, u32)], annee: i32) -> Markup {
     html! {
         figure.figure.figure-chaleur {
             div.defile-h { (PreEscaped(svg)) }
-            figcaption.legende-chaleur { "Moins " @for k in 0..5 { i class={"case niv" (k)} {} } " Plus" }
+            figcaption.legende-chaleur { (crate::langue::t("Moins ", "Less ")) @for k in 0..5 { i class={"case niv" (k)} {} } (crate::langue::t(" Plus", " More")) }
         }
     }
 }

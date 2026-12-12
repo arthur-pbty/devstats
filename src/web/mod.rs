@@ -82,18 +82,40 @@ pub fn html(code: StatusCode, corps: String) -> Response {
 }
 
 pub fn page_404() -> Response {
-    html(StatusCode::NOT_FOUND, layout::message("Introuvable — DevStats", "Page introuvable", html! { p { "Cette page n'existe pas." } }))
+    html(StatusCode::NOT_FOUND, layout::message(crate::langue::t("Introuvable — DevStats", "Not found — DevStats"), crate::langue::t("Page introuvable", "Page not found"), html! { p { (crate::langue::t("Cette page n'existe pas.", "This page does not exist.")) } }))
 }
 
 async fn accueil() -> Response {
     html(StatusCode::OK, accueil::page_accueil("", None))
 }
 
+/// Les pages légales ont un nom par langue : /mentions-legales et /confidentialite, /en/legal-notice et /en/privacy.
+/// Le nom de l'autre langue redirige (le middleware de langue remet le préfixe /en).
 async fn mentions_legales() -> Response {
+    if crate::langue::en() {
+        return Redirect::permanent("/legal-notice").into_response();
+    }
     html(StatusCode::OK, legal::mentions_legales())
 }
 
 async fn confidentialite() -> Response {
+    if crate::langue::en() {
+        return Redirect::permanent("/privacy").into_response();
+    }
+    html(StatusCode::OK, legal::confidentialite())
+}
+
+async fn legal_notice() -> Response {
+    if !crate::langue::en() {
+        return Redirect::permanent("/mentions-legales").into_response();
+    }
+    html(StatusCode::OK, legal::mentions_legales())
+}
+
+async fn privacy() -> Response {
+    if !crate::langue::en() {
+        return Redirect::permanent("/confidentialite").into_response();
+    }
     html(StatusCode::OK, legal::confidentialite())
 }
 
@@ -101,23 +123,23 @@ async fn a_propos() -> Response {
     html(
         StatusCode::OK,
         layout::page(
-            layout::Page { titre: "À propos — DevStats", description: "D'où viennent les données de DevStats.", chemin: "/a-propos", ..Default::default() },
+            layout::Page { titre: (crate::langue::t("À propos — DevStats", "About — DevStats")), description: (crate::langue::t("D'où viennent les données de DevStats.", "Where DevStats' data comes from.")), chemin: "/a-propos", ..Default::default() },
             html! {
                 section.sheet {
-                    div.section-top { span.kicker { "À propos" } span.index-mark { "i" } }
-                    div.title-row { h2.heading { "À propos" span.point { "." } } p { "DevStats, fait par un développeur pour les développeurs." } }
+                    div.section-top { span.kicker { (crate::langue::t("À propos", "About")) } span.index-mark { "i" } }
+                    div.title-row { h2.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("DevStats, fait par un développeur pour les développeurs.", "DevStats, made by a developer for developers.")) } }
                     div.texte {
-                        p { "DevStats lit l'activité publique d'un compte " a href="https://github.com" { "GitHub" } " (contributions, dépôts, langages, pull requests) et en tire des statistiques, des records et un Wrapped à partager. Le site n'est pas affilié à GitHub." }
-                        h3 { "Les données" }
+                        p { (crate::langue::t("DevStats lit l'activité publique d'un compte ", "DevStats reads the public activity of a ")) a href="https://github.com" { "GitHub" } (crate::langue::t(" (contributions, dépôts, langages, pull requests) et en tire des statistiques, des records et un Wrapped à partager. Le site n'est pas affilié à GitHub.", " account (contributions, repositories, languages, pull requests) and turns it into statistics, records and a Wrapped to share. The site is not affiliated with GitHub.")) }
+                        h3 { (crate::langue::t("Les données", "The data")) }
                         ul {
-                            li { "Seules les données publiques sont utilisées. Ni e-mail, ni localisation, ni biographie ne sont conservés." }
-                            li { "Les contributions privées ne comptent que si le développeur a choisi de les montrer sur son profil GitHub, et seulement en nombre." }
-                            li { "L'heure d'activité vient de l'heure des commits, que GitHub donne sans le fuseau du développeur : elle est affichée en heure de Paris et reste approximative." }
-                            li { "Le nombre de collaborateurs compte les contributeurs des dépôts où le développeur a commité : c'est une estimation." }
-                            li { "Les pages de profil ne sont pas référencées par les moteurs de recherche. Un profil est mis à jour quand il a plus de 24 heures." }
+                            li { (crate::langue::t("Seules les données publiques sont utilisées. Ni e-mail, ni localisation, ni biographie ne sont conservés.", "Only public data is used. No email, location or bio is kept.")) }
+                            li { (crate::langue::t("Les contributions privées ne comptent que si le développeur a choisi de les montrer sur son profil GitHub, et seulement en nombre.", "Private contributions only count if the developer chose to show them on their GitHub profile, and only as a number.")) }
+                            li { (crate::langue::t("L'heure d'activité vient de l'heure des commits, que GitHub donne sans le fuseau du développeur : elle est affichée en heure de Paris et reste approximative.", "Activity times come from commit times, which GitHub gives without the developer's time zone: they are shown in Paris time and remain approximate.")) }
+                            li { (crate::langue::t("Le nombre de collaborateurs compte les contributeurs des dépôts où le développeur a commité : c'est une estimation.", "The number of collaborators counts contributors to the repositories the developer committed to: it is an estimate.")) }
+                            li { (crate::langue::t("Les pages de profil ne sont pas référencées par les moteurs de recherche. Un profil est mis à jour quand il a plus de 24 heures.", "Profile pages are not indexed by search engines. A profile is updated when it is more than 24 hours old.")) }
                         }
-                        h3 { "Retirer un profil" }
-                        p { "Tu ne veux pas que ton profil apparaisse ? Écris via " a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } " en indiquant ton pseudo : il sera retiré." }
+                        h3 { (crate::langue::t("Retirer un profil", "Removing a profile")) }
+                        p { (crate::langue::t("Tu ne veux pas que ton profil apparaisse ? Écris via ", "Don't want your profile to appear? Write via ")) a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } (crate::langue::t(" en indiquant ton pseudo : il sera retiré.", " with your username: it will be removed.")) }
                     }
                 }
             },
@@ -137,7 +159,7 @@ async fn rechercher(Query(q): Query<Q>) -> Response {
     }
     match crate::recherche::login(&q.q) {
         Some(l) => Redirect::to(&format!("/u/{l}")).into_response(),
-        None => html(StatusCode::OK, accueil::page_accueil(q.q.trim(), Some("Ce n'est pas un pseudo GitHub valide. Essaie avec ton pseudo (lettres, chiffres et tirets) ou le lien de ton profil, par exemple github.com/torvalds."))),
+        None => html(StatusCode::OK, accueil::page_accueil(q.q.trim(), Some(crate::langue::t("Ce n'est pas un pseudo GitHub valide. Essaie avec ton pseudo (lettres, chiffres et tirets) ou le lien de ton profil, par exemple github.com/torvalds.", "That is not a valid GitHub username. Try your username (letters, digits and hyphens) or your profile link, for example github.com/torvalds.")))),
     }
 }
 
@@ -153,7 +175,7 @@ fn verifier(s: &AppState, login: &str) -> Acces {
         return Acces::Refuse((StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, format!("/u/{l}"))]).into_response());
     }
     if s.exclus.contains(&l) {
-        return Acces::Refuse(html(StatusCode::NOT_FOUND, profil::page_message("Profil retiré — DevStats", "Profil retiré", html! { p { "Ce profil a été retiré à la demande de son propriétaire." } })));
+        return Acces::Refuse(html(StatusCode::NOT_FOUND, profil::page_message(crate::langue::t("Profil retiré — DevStats", "Profile removed — DevStats"), crate::langue::t("Profil retiré", "Profile removed"), html! { p { (crate::langue::t("Ce profil a été retiré à la demande de son propriétaire.", "This profile was removed at its owner's request.")) } })));
     }
     Acces::Ok(l)
 }
@@ -171,11 +193,11 @@ fn obtenir(s: &AppState, login: &str, ip: &str) -> Result<Profil, Response> {
         }
         None => {
             if !s.limite.autoriser(ip) {
-                return Err(html(StatusCode::TOO_MANY_REQUESTS, profil::page_message("Doucement — DevStats", "Beaucoup de recherches", html! { p { "Tu as lancé beaucoup de nouveaux profils en peu de temps. Réessaie dans une heure." } })));
+                return Err(html(StatusCode::TOO_MANY_REQUESTS, profil::page_message(crate::langue::t("Doucement — DevStats", "Slow down — DevStats"), crate::langue::t("Beaucoup de recherches", "Lots of searches"), html! { p { (crate::langue::t("Tu as lancé beaucoup de nouveaux profils en peu de temps. Réessaie dans une heure.", "You started a lot of new profiles in a short time. Try again in an hour.")) } })));
             }
             match s.file.demander(login, false) {
                 Ok(_) => Ok(s.db.profil(login).unwrap_or_else(|| Profil::nouveau(login))),
-                Err(_) => Err(html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message("Beaucoup de monde — DevStats", "Beaucoup de monde", html! { p { "Beaucoup de développeurs consultent DevStats en ce moment. Réessaie dans quelques minutes." } }))),
+                Err(_) => Err(html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message(crate::langue::t("Beaucoup de monde — DevStats", "Busy — DevStats"), crate::langue::t("Beaucoup de monde", "Busy right now"), html! { p { (crate::langue::t("Beaucoup de développeurs consultent DevStats en ce moment. Réessaie dans quelques minutes.", "Lots of developers are using DevStats right now. Try again in a few minutes.")) } }))),
             }
         }
     }
@@ -184,8 +206,8 @@ fn obtenir(s: &AppState, login: &str, ip: &str) -> Result<Profil, Response> {
 /// Page d'erreur pour un pseudo sans compte personnel.
 fn sans_compte(p: &Profil) -> Option<Response> {
     match p.etat {
-        EtatCollecte::Introuvable => Some(html(StatusCode::NOT_FOUND, profil::page_message("Introuvable — DevStats", "Compte introuvable", html! { p { "Aucun compte GitHub ne porte le pseudo « " (p.login) " ». Vérifie l'orthographe." } }))),
-        EtatCollecte::Organisation => Some(html(StatusCode::NOT_FOUND, profil::page_message("Organisation — DevStats", "C'est une organisation", html! { p { "« " (p.login) " » est une organisation GitHub, pas un compte personnel : DevStats ne lit que l'activité des développeurs." } }))),
+        EtatCollecte::Introuvable => Some(html(StatusCode::NOT_FOUND, profil::page_message(crate::langue::t("Introuvable — DevStats", "Not found — DevStats"), crate::langue::t("Compte introuvable", "Account not found"), html! { p { (crate::langue::t("Aucun compte GitHub ne porte le pseudo « ", "No GitHub account has the username “")) (p.login) (crate::langue::t(" ». Vérifie l'orthographe.", "”. Check the spelling.")) } }))),
+        EtatCollecte::Organisation => Some(html(StatusCode::NOT_FOUND, profil::page_message(crate::langue::t("Organisation — DevStats", "Organisation — DevStats"), crate::langue::t("C'est une organisation", "This is an organisation"), html! { p { (crate::langue::t("« ", "“")) (p.login) (crate::langue::t(" » est une organisation GitHub, pas un compte personnel : DevStats ne lit que l'activité des développeurs.", "” is a GitHub organisation, not a personal account: DevStats only reads developers' activity.")) } }))),
         _ => None,
     }
 }
@@ -356,7 +378,9 @@ async fn image(s: AppState, login: String, cle: String, quoi: Image, suite: Stri
     let dossier = s.data_dir.join("images");
     let avatar = match &quoi { Image::Story => Some(avatar(&s, &p).await), Image::Carte(_) => None };
     let etiquette = avatar.as_ref().map(|a| format!("-{}", a.1)).unwrap_or_default();
-    let chemin = dossier.join(format!("{l}-{nom}-{cle}-{version}-{}{etiquette}.png", detail.is_some() as u8));
+    // La langue fait partie du nom : la story anglaise n'est pas la française.
+    let langue = crate::langue::t("fr", "en");
+    let chemin = dossier.join(format!("{l}-{nom}-{cle}-{version}-{}{etiquette}-{langue}.png", detail.is_some() as u8));
     let octets = match std::fs::read(&chemin) {
         Ok(o) => o,
         Err(_) => {
@@ -420,8 +444,8 @@ async fn route_maj(State(s): State<AppState>, Path(login): Path<String>) -> Resp
     }
     match s.file.demander(&l, true) {
         Ok(_) => Redirect::to(&format!("/u/{l}")).into_response(),
-        Err(Refus::TropRecent) => html(StatusCode::TOO_MANY_REQUESTS, profil::page_message("Déjà à jour — DevStats", "Déjà à jour", html! { p { "Ce profil a été mis à jour il y a moins d'une heure. " a href={ "/u/" (l) } { "Revenir au profil" } } })),
-        Err(Refus::FilePleine) => html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message("Beaucoup de monde — DevStats", "Beaucoup de monde", html! { p { "Réessaie dans quelques minutes." } })),
+        Err(Refus::TropRecent) => html(StatusCode::TOO_MANY_REQUESTS, profil::page_message(crate::langue::t("Déjà à jour — DevStats", "Already up to date — DevStats"), crate::langue::t("Déjà à jour", "Already up to date"), html! { p { (crate::langue::t("Ce profil a été mis à jour il y a moins d'une heure. ", "This profile was updated less than an hour ago. ")) a href={ (crate::langue::p()) "/u/" (l) } { (crate::langue::t("Revenir au profil", "Back to the profile")) } } })),
+        Err(Refus::FilePleine) => html(StatusCode::SERVICE_UNAVAILABLE, profil::page_message(crate::langue::t("Beaucoup de monde — DevStats", "Busy — DevStats"), crate::langue::t("Beaucoup de monde", "Busy right now"), html! { p { (crate::langue::t("Réessaie dans quelques minutes.", "Try again in a few minutes.")) } })),
     }
 }
 
@@ -439,7 +463,7 @@ async fn healthz(State(s): State<AppState>) -> Response {
 }
 
 async fn robots() -> Response {
-    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /u/\nDisallow: /recherche\nSitemap: https://devstats.arthurp.fr/sitemap.xml\n").into_response()
+    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], "User-agent: *\nDisallow: /u/\nDisallow: /recherche\nDisallow: /en/u/\nDisallow: /en/recherche\nSitemap: https://devstats.arthurp.fr/sitemap.xml\n").into_response()
 }
 
 async fn favicon() -> Response {
@@ -456,20 +480,34 @@ static DEMARRAGE: std::sync::LazyLock<chrono::NaiveDate> = std::sync::LazyLock::
 
 async fn sitemap() -> Response {
     let d = *DEMARRAGE;
-    let corps = format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{s}/</loc><lastmod>{d}</lastmod></url><url><loc>{s}/a-propos</loc><lastmod>{d}</lastmod></url></urlset>\n",
-        s = crate::SITE
-    );
+    let mut corps = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">");
+    for fr in ["/", "/a-propos", "/mentions-legales", "/confidentialite"] {
+        let (fr, en) = crate::langue::alterne(fr);
+        for loc in [&fr, &en] {
+            corps += &format!(
+                "<url><loc>{s}{loc}</loc><lastmod>{d}</lastmod><xhtml:link rel=\"alternate\" hreflang=\"fr\" href=\"{s}{fr}\"/><xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"{s}{en}\"/><xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{s}{fr}\"/></url>",
+                s = crate::SITE
+            );
+        }
+    }
+    corps += "</urlset>\n";
     ([(header::CONTENT_TYPE, "application/xml; charset=utf-8")], corps).into_response()
 }
 
+/// Le site entier : le middleware de langue retire le préfixe /en avant le routage, puis les routes communes.
 pub fn app(state: AppState) -> Router {
+    Router::new().fallback_service(routes(state)).layer(middleware::from_fn(crate::langue::middleware))
+}
+
+fn routes(state: AppState) -> Router {
     std::sync::LazyLock::force(&DEMARRAGE);
     Router::new()
         .route("/", get(accueil))
         .route("/a-propos", get(a_propos))
         .route("/mentions-legales", get(mentions_legales))
         .route("/confidentialite", get(confidentialite))
+        .route("/legal-notice", get(legal_notice))
+        .route("/privacy", get(privacy))
         .route("/recherche", get(rechercher))
         .route("/u/{login}", get(route_profil))
         .route("/u/{login}/annee/{annee}", get(route_annee))

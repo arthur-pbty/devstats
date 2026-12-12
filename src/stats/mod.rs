@@ -353,7 +353,7 @@ pub fn tableau(d: &Donnees, p: Periode) -> Tableau {
     }
     let mut par_langage: HashMap<String, u32> = HashMap::new();
     for x in &possedes {
-        *par_langage.entry(x.langage.clone().unwrap_or_else(|| "Autre".into())).or_default() += 1;
+        *par_langage.entry(x.langage.clone().unwrap_or_else(|| (crate::langue::t("Autre", "Other")).into())).or_default() += 1;
     }
     let depots = Depots {
         plus_etoile: max_par(|x| x.etoiles),
