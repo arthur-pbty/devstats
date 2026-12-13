@@ -70,8 +70,9 @@ pub fn confidentialite() -> String {
             "Privacy",
             html! {
                 h3 { "For visitors" }
-                p { "This site sets no cookies, contains no analytics or advertising tools and creates no accounts." }
+                p { "This site sets no cookies, contains no advertising and creates no accounts." }
                 ul {
+                    li { "Visits are counted with Umami, an open-source audience measurement tool hosted on my own server: no cookies, no advertising or resale, and the IP address is not stored (it is only used to work out the country). Statistics are anonymous and aggregated (pages viewed, country, browser, operating system, screen size, referring site)." }
                     li { "The username typed in the search is sent by the server to the GitHub API to find the profile; it is not stored separately." }
                     li { "To limit abuse, the server keeps in memory the IP address of visitors who start collecting a new profile (10 per hour at most), for one hour, without writing it to disk." }
                     li { "On a profile page, the avatar is loaded directly from GitHub's servers (avatars.githubusercontent.com), which receive the visitor's IP address in the process (see the " a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" { "GitHub privacy statement" } ")." }
@@ -102,8 +103,9 @@ pub fn confidentialite() -> String {
         "Confidentialité",
         html! {
             h3 { "Pour les visiteurs" }
-            p { "Ce site ne dépose aucun cookie, ne contient aucun outil de statistiques ni de publicité et ne crée aucun compte." }
+            p { "Ce site ne dépose aucun cookie, ne contient aucune publicité et ne crée aucun compte." }
             ul {
+                li { "Les visites sont comptées avec Umami, un outil libre de mesure d'audience hébergé sur mon propre serveur : sans cookie, sans publicité ni revente, et sans conserver l'adresse IP (elle sert seulement à déduire le pays). Les statistiques sont anonymes et agrégées (pages vues, pays, navigateur, système, taille d'écran, site d'origine)." }
                 li { "Le pseudo saisi dans la recherche est transmis par le serveur à l'API de GitHub pour trouver le profil ; il n'est pas conservé à part." }
                 li { "Pour limiter les abus, le serveur garde en mémoire l'adresse IP des visiteurs qui lancent la collecte d'un nouveau profil (10 par heure au plus), pendant une heure, sans l'écrire sur disque." }
                 li { "Sur une page de profil, l'avatar est chargé directement depuis les serveurs de GitHub (avatars.githubusercontent.com), qui reçoivent à cette occasion l'adresse IP du visiteur (voir la " a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" { "déclaration de confidentialité de GitHub" } ")." }
