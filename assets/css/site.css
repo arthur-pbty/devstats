@@ -43,8 +43,8 @@ h3{font-size:1.2rem;margin-top:1.5em}
 .retour{text-decoration:none}.retour:hover{color:var(--blue)}
 .title-row{display:flex;justify-content:space-between;align-items:end;gap:30px;padding:50px 0 30px}
 .heading{font-family:var(--display);font-weight:700;letter-spacing:-.085em;line-height:.91;margin:0;text-transform:uppercase}
-.title-row h2{font-size:clamp(54px,8vw,120px)}
-.title-row h2 .point{color:var(--coral)}
+.title-row :is(h1,h2){font-size:clamp(54px,8vw,120px)}
+.title-row :is(h1,h2) .point{color:var(--coral)}
 .title-row p{font:400 clamp(20px,2.2vw,29px)/1.22 Georgia,serif;letter-spacing:-.03em;max-width:420px;margin:0 0 6px}
 .page-meta{position:absolute;left:55px;right:55px;bottom:27px;border-top:1px solid currentColor;opacity:.67;display:flex;justify-content:space-between;gap:20px;padding-top:11px;font:500 10px var(--mono);letter-spacing:.11em;text-transform:uppercase}
 
@@ -60,7 +60,7 @@ h3{font-size:1.2rem;margin-top:1.5em}
 .cover-title h1 span:nth-child(2){color:var(--blue)}
 .cover-title .turn{display:block;margin-top:22px;font:italic 400 clamp(30px,3.6vw,48px) Georgia,serif;transform:rotate(-4deg);transform-origin:left;white-space:nowrap}
 .cover-desc{margin-top:46px;display:grid;grid-template-columns:47px 1fr;gap:16px;max-width:560px}
-.cover-desc .star{font:700 44px/1 var(--display);color:var(--coral)}
+.cover-desc .star{width:40px;height:40px;font-size:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' stroke='%23f28f70' stroke-width='5'%3E%3Cpath d='M20 2v36M2 20h36M7.3 7.3l25.4 25.4M32.7 7.3L7.3 32.7'/%3E%3C/svg%3E") center/contain no-repeat}
 .cover-desc p{font-size:18px;line-height:1.42;margin:0 0 18px;letter-spacing:-.02em}
 .cover-desc p b{color:var(--blue);font-weight:600}
 .cover-right{position:relative;display:flex;align-items:center;justify-content:center;padding:70px 55px 90px 10px}
@@ -215,7 +215,7 @@ h3{font-size:1.2rem;margin-top:1.5em}
 @media print{.mes-sites,.vers-mes-sites{display:none!important}}
 
 @media (max-width:480px){
-  .title-row h2{font-size:clamp(38px,12.5vw,54px)}
+  .title-row :is(h1,h2){font-size:clamp(38px,12.5vw,54px)}
   .par-annee{min-width:0;width:100%}
   .par-annee th,.par-annee td{padding:6px 8px}
 }

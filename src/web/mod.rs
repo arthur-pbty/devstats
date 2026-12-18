@@ -123,11 +123,11 @@ async fn a_propos() -> Response {
     html(
         StatusCode::OK,
         layout::page(
-            layout::Page { titre: (crate::langue::t("À propos — DevStats", "About — DevStats")), description: (crate::langue::t("D'où viennent les données de DevStats.", "Where DevStats' data comes from.")), chemin: "/a-propos", ..Default::default() },
+            layout::Page { titre: (crate::langue::t("À propos de DevStats : les statistiques GitHub expliquées", "About DevStats: GitHub statistics explained")), description: (crate::langue::t("D'où viennent les données de DevStats, comment les statistiques GitHub sont calculées, et comment faire retirer un profil.", "Where DevStats' data comes from, how the GitHub statistics are worked out, and how to have a profile removed.")), chemin: "/a-propos", ..Default::default() },
             html! {
                 section.sheet {
                     div.section-top { span.kicker { (crate::langue::t("À propos", "About")) } span.index-mark { "i" } }
-                    div.title-row { h2.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("DevStats, fait par un développeur pour les développeurs.", "DevStats, made by a developer for developers.")) } }
+                    div.title-row { h1.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("DevStats, fait par un développeur pour les développeurs.", "DevStats, made by a developer for developers.")) } }
                     div.texte {
                         p { (crate::langue::t("DevStats lit l'activité publique d'un compte ", "DevStats reads the public activity of a ")) a href="https://github.com" { "GitHub" } (crate::langue::t(" (contributions, dépôts, langages, pull requests) et en tire des statistiques, des records et un Wrapped à partager. Le site n'est pas affilié à GitHub.", " account (contributions, repositories, languages, pull requests) and turns it into statistics, records and a Wrapped to share. The site is not affiliated with GitHub.")) }
                         h3 { (crate::langue::t("Les données", "The data")) }

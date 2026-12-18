@@ -10,7 +10,7 @@ fn page(titre: &str, description: &str, chemin: &str, h1: &str, corps: Markup) -
         html! {
             section.sheet.legal {
                 div.section-top { span.kicker { (t("Informations du site", "Site information")) } span.index-mark { "§" } }
-                div.title-row { h2.heading { (h1) span.point { "." } } }
+                div.title-row { h1.heading { (h1) span.point { "." } } }
                 div.texte { (corps) }
             }
         },

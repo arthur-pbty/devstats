@@ -122,7 +122,7 @@ pub fn message(titre: &str, h: &str, corps: Markup) -> String {
         html! {
             section.sheet {
                 div.section-top { span.kicker { "DevStats" } span.index-mark { "—" } }
-                div.title-row { h2.heading { (h) span.point { "." } } }
+                div.title-row { h1.heading { (h) span.point { "." } } }
                 div.texte { (corps) }
             }
         },
