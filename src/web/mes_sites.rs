@@ -1,9 +1,9 @@
-//! Bloc « Mes sites », commun aux neuf sites d'arthurp.fr (référence : plan harmonisation-sites du dépôt portfolio).
+//! Bloc « Mes sites », commun aux onze sites d'arthurp.fr (référence : plan harmonisation-sites du dépôt portfolio).
 
 use maud::{html, Markup};
 
 /// (adresse, nom, phrase, nom anglais, phrase anglaise), dans l'ordre du bloc.
-pub const SITES: [(&str, &str, &str, &str, &str); 9] = [
+pub const SITES: [(&str, &str, &str, &str, &str); 11] = [
     ("https://arthurp.fr", "Le hub", "Le point de départ vers tout le reste.", "The hub", "The starting point for everything else."),
     ("https://portfolio.arthurp.fr", "Portfolio", "Qui je suis : la voile et l'informatique.", "Portfolio", "Who I am: sailing and computing."),
     ("https://regates.arthurp.fr", "Régates", "Tous mes résultats de voile depuis 2018.", "Regattas", "All my sailing results since 2018."),
@@ -13,6 +13,8 @@ pub const SITES: [(&str, &str, &str, &str, &str); 9] = [
     ("https://links.arthurp.fr", "Liens", "Tous mes réseaux sur une page.", "Links", "All my socials on one page."),
     ("https://contact.arthurp.fr", "Contact", "M'écrire, pour un projet ou un partenariat.", "Contact", "Write to me about a project or a partnership."),
     ("https://clock.arthurp.fr", "Clock", "Horloge, minuteur et réveil dans le navigateur.", "Clock", "Clock, timer and alarm in your browser."),
+    ("https://gant.arthurp.fr", "Le gant", "Le gant qui joue à pierre, feuille, ciseaux.", "The glove", "The glove that plays rock, paper, scissors."),
+    ("https://plugins.arthurp.fr", "Plugins", "Mes plugins pour la barre d'Omarchy.", "Plugins", "My plugins for the Omarchy bar."),
 ];
 
 /// Bouton de la barre du haut qui descend vers le bloc.

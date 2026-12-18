@@ -41,7 +41,7 @@ async fn csp() {
 #[tokio::test]
 async fn mes_sites_complet() {
     let (_, _, corps) = get(&app(AppState::test()), "/").await;
-    let ordre = ["https://arthurp.fr", "https://portfolio.arthurp.fr", "https://regates.arthurp.fr", "https://sailstats.arthurp.fr", "https://devstats.arthurp.fr", "https://homelab.arthurp.fr", "https://links.arthurp.fr", "https://contact.arthurp.fr", "https://clock.arthurp.fr"];
+    let ordre = ["https://arthurp.fr", "https://portfolio.arthurp.fr", "https://regates.arthurp.fr", "https://sailstats.arthurp.fr", "https://devstats.arthurp.fr", "https://homelab.arthurp.fr", "https://links.arthurp.fr", "https://contact.arthurp.fr", "https://clock.arthurp.fr", "https://gant.arthurp.fr", "https://plugins.arthurp.fr"];
     let i = corps.find(r#"id="mes-sites""#).unwrap();
     let mut pos = i;
     for u in ordre.iter().filter(|u| **u != "https://devstats.arthurp.fr") {
