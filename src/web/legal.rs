@@ -25,16 +25,16 @@ pub fn mentions_legales() -> String {
             "/mentions-legales",
             "Legal notice",
             html! {
-                h3 { "Publisher" }
+                h2 { "Publisher" }
                 p { "Arthur Puechberty" br; "DevStats is a personal, non-commercial project." br; "Contact: " a href="https://contact.arthurp.fr/en/" { "contact.arthurp.fr" } " or " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } }
-                h3 { "Hosting and domain name" }
+                h2 { "Hosting and domain name" }
                 p { "This site is hosted on personal computing infrastructure (self-hosting), run by the publisher in France." }
                 p { "The domain name " strong { "arthurp.fr" } " is registered with " strong { "OVHcloud" } " as registrar. OVHcloud does not host the pages of this site." }
-                h3 { "Data sources" }
+                h2 { "Data sources" }
                 p { "Statistics are calculated from public data of the " a href="https://github.com" { "GitHub" } " API. DevStats is neither affiliated with nor endorsed by GitHub; GitHub is a trademark of GitHub, Inc." }
-                h3 { "Intellectual property" }
+                h2 { "Intellectual property" }
                 p { "The code, texts and graphic elements specific to this site are reserved unless stated otherwise. Avatars remain the property of their authors. Trademarks mentioned remain the property of their owners." }
-                h3 { "External links" }
+                h2 { "External links" }
                 p { "The site links to GitHub and to the other arthurp.fr sites. Their content and privacy practices are the responsibility of their respective publishers." }
                 p { "The French version of this notice is the reference version." }
             },
@@ -46,16 +46,16 @@ pub fn mentions_legales() -> String {
         "/mentions-legales",
         "Mentions légales",
         html! {
-            h3 { "Éditeur du site" }
+            h2 { "Éditeur du site" }
             p { "Arthur Puechberty" br; "DevStats est un projet personnel et non commercial." br; "Contact : " a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } " ou " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } }
-            h3 { "Hébergement et nom de domaine" }
+            h2 { "Hébergement et nom de domaine" }
             p { "Ce site est hébergé sur une infrastructure informatique personnelle (auto-hébergement), administrée par l'éditeur du site en France." }
             p { "Le nom de domaine " strong { "arthurp.fr" } " est enregistré auprès d'" strong { "OVHcloud" } " en qualité de bureau d'enregistrement. OVHcloud n'héberge pas les pages de ce site." }
-            h3 { "Sources des données" }
+            h2 { "Sources des données" }
             p { "Les statistiques sont calculées à partir des données publiques de l'API de " a href="https://github.com" { "GitHub" } ". DevStats n'est ni affilié à GitHub ni approuvé par lui ; GitHub est une marque de GitHub, Inc." }
-            h3 { "Propriété intellectuelle" }
+            h2 { "Propriété intellectuelle" }
             p { "Le code, les textes et les éléments graphiques propres à ce site sont réservés, sauf mention contraire. Les avatars restent la propriété de leurs auteurs. Les marques citées restent la propriété de leurs titulaires." }
-            h3 { "Liens externes" }
+            h2 { "Liens externes" }
             p { "Le site propose des liens vers GitHub et les autres sites d'arthurp.fr. Leur contenu et leurs pratiques de confidentialité relèvent de leurs éditeurs respectifs." }
         },
     )
@@ -69,7 +69,7 @@ pub fn confidentialite() -> String {
             "/confidentialite",
             "Privacy",
             html! {
-                h3 { "For visitors" }
+                h2 { "For visitors" }
                 p { "This site sets no cookies, contains no advertising and creates no accounts." }
                 ul {
                     li { "Visits are counted with Umami, an open-source audience measurement tool hosted on my own server: no cookies, no advertising or resale, and the IP address is not stored (it is only used to work out the country). Statistics are anonymous and aggregated (pages viewed, country, browser, operating system, screen size, referring site), plus clicks on links (only the destination domain) and form submissions (without their content)." }
@@ -80,7 +80,7 @@ pub fn confidentialite() -> String {
                     li { "The English or French version you choose is remembered by the address itself (/en/ for English). If you close the language suggestion banner, that choice is kept in your browser's local storage (lang-hint-dismissed) and never sent to the server." }
                     li { "Like any web server, the reverse proxy may briefly keep technical logs (IP address, date, page requested) for security and to keep the site running." }
                 }
-                h3 { "For developers whose profile is shown" }
+                h2 { "For developers whose profile is shown" }
                 p { "DevStats processes personal data from GitHub accounts, under the responsibility of the site's publisher:" }
                 ul {
                     li { strong { "Data: " } "username, display name, avatar, contribution calendar, public repositories, languages, numbers of pull requests and issues, times of public commits and contributors to the same repositories. No email, location or bio is kept." }
@@ -90,7 +90,7 @@ pub fn confidentialite() -> String {
                     li { strong { "Retention: " } "as long as the profile is viewed; it is refreshed from GitHub when it is more than 24 hours old. Profile pages are not indexed by search engines." }
                 }
                 p { "You can ask to access your data, correct it or " strong { "remove your profile" } " (objection): write via " a href="https://contact.arthurp.fr/en/" { "contact.arthurp.fr" } " or to " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } " with your GitHub username. A removed profile is no longer shown or collected. You can also lodge a complaint with the " a href="https://www.cnil.fr/en" { "CNIL" } ", the French data protection authority." }
-                h3 { "Contact" }
+                h2 { "Contact" }
                 p { "For any question: " a href="https://contact.arthurp.fr/en/" { "contact.arthurp.fr" } " or " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } "." }
                 p { "The French version of this policy is the reference version." }
             },
@@ -102,7 +102,7 @@ pub fn confidentialite() -> String {
         "/confidentialite",
         "Confidentialité",
         html! {
-            h3 { "Pour les visiteurs" }
+            h2 { "Pour les visiteurs" }
             p { "Ce site ne dépose aucun cookie, ne contient aucune publicité et ne crée aucun compte." }
             ul {
                 li { "Les visites sont comptées avec Umami, un outil libre de mesure d'audience hébergé sur mon propre serveur : sans cookie, sans publicité ni revente, et sans conserver l'adresse IP (elle sert seulement à déduire le pays). Les statistiques sont anonymes et agrégées (pages vues, pays, navigateur, système, taille d'écran, site d'origine), ainsi que les clics sur les liens (seulement le domaine visé) et les envois de formulaire (sans leur contenu)." }
@@ -113,7 +113,7 @@ pub fn confidentialite() -> String {
                 li { strong { "Choix de langue : " } "la version française ou anglaise se choisit par l'adresse (/en/ pour l'anglais). Si vous fermez le bandeau qui propose l'autre langue, ce choix est gardé dans le stockage local de votre navigateur (lang-hint-dismissed) et n'est jamais envoyé au serveur." }
                 li { "Comme tout serveur web, le reverse proxy peut conserver brièvement des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du site." }
             }
-            h3 { "Pour les développeurs dont le profil est affiché" }
+            h2 { "Pour les développeurs dont le profil est affiché" }
             p { "DevStats traite des données personnelles des comptes GitHub, sous la responsabilité de l'éditeur du site :" }
             ul {
                 li { strong { "Données : " } "pseudo, nom affiché, avatar, calendrier de contributions, dépôts publics, langages, nombres de pull requests et d'issues, heures des commits publics et contributeurs des mêmes dépôts. Ni e-mail, ni localisation, ni biographie ne sont conservés." }
@@ -123,7 +123,7 @@ pub fn confidentialite() -> String {
                 li { strong { "Conservation : " } "tant que le profil reste consulté ; il est mis à jour à partir de GitHub quand il a plus de 24 heures. Les pages de profil ne sont pas référencées par les moteurs de recherche." }
             }
             p { "Vous pouvez demander l'accès à vos données, leur rectification ou le " strong { "retrait de votre profil" } " (opposition) : écrivez via " a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } " ou à " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } " en indiquant votre pseudo GitHub. Un profil retiré n'est plus affiché ni collecté. Vous pouvez aussi adresser une réclamation à la " a href="https://www.cnil.fr" { "CNIL" } "." }
-            h3 { "Contact" }
+            h2 { "Contact" }
             p { "Pour toute question : " a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } " ou " a href="mailto:contact@arthurp.fr" { "contact@arthurp.fr" } "." }
         },
     )

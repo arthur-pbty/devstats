@@ -1,6 +1,6 @@
 /* SailStats — compléments au thème du portfolio */
 .recherche{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.recherche label{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.recherche label{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .recherche-ligne{display:flex;gap:0;flex-wrap:wrap}
 .recherche input{flex:1 1 260px;min-width:0;font:500 17px var(--sans);padding:13px 14px;border:1px solid var(--line);border-right:0;background:#fff;color:var(--ink);border-radius:0}
 .recherche input:focus{outline:3px solid var(--yellow);outline-offset:0}
@@ -24,7 +24,7 @@
 .profil-cover .cover-title h1{font-size:clamp(50px,7vw,110px)}
 .profil-cover .actions{margin:20px 0 0}
 .pastille b{font:700 34px/1 var(--display)}
-.pastille span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.pastille span{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em}
 
 /* Sélecteur de saison */
 .saisons{max-width:1340px;width:100%;margin:-10px auto 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -37,14 +37,14 @@
 
 /* Meilleur résultat */
 .meilleur{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-top:22px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--yellow)}
-.meilleur .kicker{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.14em;width:100%}
+.meilleur .kicker{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.14em;width:100%}
 .meilleur b{font:700 2.4rem/1 var(--display);letter-spacing:-.05em}
 
 /* Tableaux */
 .tableau-defile{overflow-x:auto;margin:16px 0}
 .donnees{border-collapse:collapse;width:100%;min-width:520px;background:var(--panel)}
 .donnees th,.donnees td{border-bottom:1px solid #1e252b33;padding:9px 10px;text-align:left;vertical-align:top}
-.donnees thead th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);background:var(--paper)}
+.donnees thead th{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);background:var(--paper)}
 .donnees td{font-family:var(--mono)}
 .donnees tbody th{font-weight:600}
 .donnees tbody th small{color:var(--muted);font-weight:400}
@@ -67,7 +67,7 @@
 .graphe .axe{font:11px var(--mono);fill:var(--muted);text-anchor:end}
 .graphe .courbe{fill:none;stroke:var(--blue);stroke-width:3}
 .graphe .point{fill:var(--paper);stroke:var(--blue);stroke-width:3}
-.legende{display:flex;gap:16px;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.legende{display:flex;gap:16px;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
 .pastille-serie{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .pastille-serie.serie0{background:var(--blue)}.pastille-serie.serie1{background:var(--coral)}
 .horizontales{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
@@ -85,10 +85,11 @@
 .c-corps{display:flex;flex-direction:column}
 .c-corps b{font-size:1.1rem}
 .c-corps small,.c-meta{color:var(--muted)}
-.c-meta{font:11px var(--mono);text-align:right}
+.c-meta{font:12px var(--mono);text-align:right}
 .texte{max-width:75ch}
 .texte li{margin:6px 0}
-.legal .texte h3:first-child{margin-top:0}
+.texte h2{font-size:1.2rem;margin-top:1.5em}
+.legal .texte h2:first-child{margin-top:0}
 .legal .texte a{color:var(--blue)}
 .website-footer .liens-legaux a{text-decoration:none}
 .website-footer .liens-legaux a:hover{color:var(--blue)}
@@ -109,7 +110,7 @@
 #liste-depots .ligne{grid-template-columns:84px 1fr auto 64px}
 #liste-depots .ligne-place{font-size:1rem;white-space:nowrap}
 .ligne-corps b{overflow-wrap:anywhere}
-.ligne-niveau{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border:1px solid var(--line);background:var(--paper)}
+.ligne-niveau{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border:1px solid var(--line);background:var(--paper)}
 .ligne-niveau.fork{background:var(--mist)}
 .ligne-niveau.archive{background:#ececec;color:var(--muted)}
 .figure-chaleur{margin:8px 0 6px}
@@ -122,9 +123,20 @@
 .niv2{fill:#8a9ce9;background:#8a9ce9}
 .niv3{fill:#5068df;background:#5068df}
 .niv4{fill:#2447d6;background:#2447d6}
-.legende-chaleur{display:flex;gap:4px;align-items:center;justify-content:flex-end;font:11px var(--mono);color:var(--muted);margin-top:6px}
+.legende-chaleur{display:flex;gap:4px;align-items:center;justify-content:flex-end;font:12px var(--mono);color:var(--muted);margin-top:6px}
 .legende-chaleur .case{display:inline-block;width:12px;height:12px}
 @media (max-width:720px){#liste-depots .ligne{grid-template-columns:70px 1fr}#liste-depots .ligne-niveau,#liste-depots .ligne-sur{display:none}}
 .chiffres{background:none;border:0;gap:0}
-.chiffre{border:1px solid var(--line);margin:0 -1px -1px 0}
+.chiffre{border-width:5px 1px 1px;border-style:solid;border-right-color:var(--line);border-bottom-color:var(--line);border-left-color:var(--line);margin:0 -1px -1px 0}
 .chiffre b.mot{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.1;overflow-wrap:anywhere}
+
+/* Téléphones : tableaux aussi étroits que leur contenu, qui défilent dans leur cadre s'il le faut */
+.deux>*{min-width:0}
+@media (max-width:560px){
+  .donnees{min-width:0}
+  .donnees th,.donnees td{padding:8px 6px}
+  .donnees thead th{letter-spacing:0}
+}
+.top-liste li>a{display:inline-block;padding-block:4px;overflow-wrap:anywhere}
+.donnees td:last-child{white-space:nowrap}
+.donnees tbody th a,.donnees td a{display:inline-block;padding:4px 0}

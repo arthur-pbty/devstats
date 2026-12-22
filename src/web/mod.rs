@@ -130,7 +130,7 @@ async fn a_propos() -> Response {
                     div.title-row { h1.heading { (crate::langue::t("À propos", "About")) span.point { "." } } p { (crate::langue::t("DevStats, fait par un développeur pour les développeurs.", "DevStats, made by a developer for developers.")) } }
                     div.texte {
                         p { (crate::langue::t("DevStats lit l'activité publique d'un compte ", "DevStats reads the public activity of a ")) a href="https://github.com" { "GitHub" } (crate::langue::t(" (contributions, dépôts, langages, pull requests) et en tire des statistiques, des records et un Wrapped à partager. Le site n'est pas affilié à GitHub.", " account (contributions, repositories, languages, pull requests) and turns it into statistics, records and a Wrapped to share. The site is not affiliated with GitHub.")) }
-                        h3 { (crate::langue::t("Les données", "The data")) }
+                        h2 { (crate::langue::t("Les données", "The data")) }
                         ul {
                             li { (crate::langue::t("Seules les données publiques sont utilisées. Ni e-mail, ni localisation, ni biographie ne sont conservés.", "Only public data is used. No email, location or bio is kept.")) }
                             li { (crate::langue::t("Les contributions privées ne comptent que si le développeur a choisi de les montrer sur son profil GitHub, et seulement en nombre.", "Private contributions only count if the developer chose to show them on their GitHub profile, and only as a number.")) }
@@ -138,7 +138,7 @@ async fn a_propos() -> Response {
                             li { (crate::langue::t("Le nombre de collaborateurs compte les contributeurs des dépôts où le développeur a commité : c'est une estimation.", "The number of collaborators counts contributors to the repositories the developer committed to: it is an estimate.")) }
                             li { (crate::langue::t("Les pages de profil ne sont pas référencées par les moteurs de recherche. Un profil est mis à jour quand il a plus de 24 heures.", "Profile pages are not indexed by search engines. A profile is updated when it is more than 24 hours old.")) }
                         }
-                        h3 { (crate::langue::t("Retirer un profil", "Removing a profile")) }
+                        h2 { (crate::langue::t("Retirer un profil", "Removing a profile")) }
                         p { (crate::langue::t("Tu ne veux pas que ton profil apparaisse ? Écris via ", "Don't want your profile to appear? Write via ")) a href="https://contact.arthurp.fr" { "contact.arthurp.fr" } (crate::langue::t(" en indiquant ton pseudo : il sera retiré.", " with your username: it will be removed.")) }
                     }
                 }

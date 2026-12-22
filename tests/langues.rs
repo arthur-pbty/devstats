@@ -85,3 +85,15 @@ async fn formats_anglais() {
     assert_eq!(milliers(1234), "1\u{202f}234");
     assert_eq!(ordinal(1), "1er");
 }
+
+/// assets/js/profil.js lit `form.langage` : le nom du champ ne doit pas être traduit.
+#[tokio::test]
+async fn filtre_des_depots_dans_les_deux_langues() {
+    let s = AppState::test();
+    remplir(&s.db, EtatCollecte::Pret, true);
+    let a = app(s);
+    for chemin in ["/u/arthur-pbty", "/en/u/arthur-pbty"] {
+        let (_, _, corps) = get(&a, chemin).await;
+        assert!(corps.contains(r#"<select name="langage">"#), "{chemin}");
+    }
+}

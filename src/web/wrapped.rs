@@ -152,6 +152,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
             }
             body.wrapped {
                 main.stories #stories data-png=(png) data-nom=(nom_fichier) {
+                    h1.visuellement-cache { (titre_page) }
                     div.barres aria-hidden="true" { @for _ in ecrans { span { i {} } } }
                     a.fermer href=(base) aria-label=(crate::langue::t("Fermer le Wrapped", "Close the Wrapped")) { "×" }
                     @for (i, e) in ecrans.iter().enumerate() {

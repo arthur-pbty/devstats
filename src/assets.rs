@@ -52,3 +52,23 @@ pub fn url(path: &str) -> String {
         None => format!("/assets/{path}"),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Une police préchargée doit avoir la même adresse dans la CSS, sinon elle est téléchargée deux fois.
+    #[test]
+    fn polices_a_la_meme_adresse_dans_la_css() {
+        let mut vues = 0;
+        for f in ASSETS.get_dir("css").expect("dossier css").files() {
+            for bout in f.contents_utf8().expect("css en UTF-8").split("url(/assets/").skip(1) {
+                let adresse = bout.split(')').next().expect("parenthèse fermante");
+                let chemin = adresse.split('?').next().expect("chemin");
+                assert_eq!(format!("/assets/{adresse}"), url(chemin), "dans {}", f.path().display());
+                vues += 1;
+            }
+        }
+        assert!(vues >= 4, "polices introuvables dans la CSS");
+    }
+}

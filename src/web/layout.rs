@@ -88,6 +88,7 @@ pub fn page(p: Page, corps: Markup) -> String {
                 link rel="stylesheet" href=(url("css/devstats.css"));
             }
             body {
+                a.skip-link href="#contenu" { (crate::langue::t("Aller au contenu principal", "Skip to main content")) }
                 header.topbar {
                     a.brand href=(lien("/")) { "DEV" b { "STATS." } }
                     nav aria-label=(crate::langue::t("Navigation principale", "Main navigation")) {

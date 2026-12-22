@@ -277,11 +277,13 @@ fn langages(t: &Tableau, periode: Periode) -> Markup {
             }
             div {
                 h3 { (crate::langue::t("Langage principal par année", "Main language by year")) }
-                table.donnees {
-                    thead { tr { th { (crate::langue::t("Année", "Year")) } th { (crate::langue::t("Langage", "Language")) } th { "Commits" } } }
-                    tbody {
-                        @for (a, ls) in l.par_annee.iter().rev().filter(|(a, _)| periode.contient(*a)) {
-                            tr { th { (a) } @if let Some((n, c)) = ls.first() { td { (n) } td { (milliers(*c as u64)) } } @else { td { "—" } td { "—" } } }
+                div.tableau-defile {
+                    table.donnees {
+                        thead { tr { th { (crate::langue::t("Année", "Year")) } th { (crate::langue::t("Langage", "Language")) } th { "Commits" } } }
+                        tbody {
+                            @for (a, ls) in l.par_annee.iter().rev().filter(|(a, _)| periode.contient(*a)) {
+                                tr { th { (a) } @if let Some((n, c)) = ls.first() { td { (n) } td { (milliers(*c as u64)) } } @else { td { "—" } td { "—" } } }
+                            }
                         }
                     }
                 }
@@ -315,7 +317,7 @@ fn depots(t: &Tableau) -> Markup {
         }
         h3 #liste { (crate::langue::t("Tous tes dépôts", "All your repositories")) }
         form.filtres hidden {
-            label { (crate::langue::t("Langage ", "Language ")) select name=(crate::langue::t("langage", "language")) { option value="" { (crate::langue::t("Tous", "All")) } @for l in &langages { option value=(l) { (l) } } } }
+            label { (crate::langue::t("Langage ", "Language ")) select name="langage" { option value="" { (crate::langue::t("Tous", "All")) } @for l in &langages { option value=(l) { (l) } } } }
             label { "Type " select name="type" { option value="" { (crate::langue::t("Tous", "All")) } option value="source" { (crate::langue::t("Sources", "Sources")) } option value="fork" { "Forks" } option value="archive" { (crate::langue::t("Archivés", "Archived")) } } }
             output name="compte" {}
         }
@@ -436,7 +438,7 @@ pub fn page_comparer(p: &Profil, annees: &[i32], c: Option<&Comparaison>) -> Str
         html! {
             section.sheet {
                 div.section-top { span.kicker { "@" (p.login) } span.index-mark { "⇄" } }
-                div.title-row { h2.heading { (crate::langue::t("Comparer", "Compare")) span.point { "." } } p { (crate::langue::t("Deux années côte à côte. ", "Two years side by side. ")) a href=(base) { (crate::langue::t("Retour au profil", "Back to the profile")) } } }
+                div.title-row { h1.heading { (crate::langue::t("Comparer", "Compare")) span.point { "." } } p { (crate::langue::t("Deux années côte à côte. ", "Two years side by side. ")) a href=(base) { (crate::langue::t("Retour au profil", "Back to the profile")) } } }
                 @if annees.len() < 2 {
                     p.lire { (crate::langue::t("Il faut au moins deux années d'activité pour comparer.", "At least two years of activity are needed to compare.")) }
                 } @else if let Some(c) = c {
