@@ -23,6 +23,13 @@
 
 /* Couverture du profil */
 .profil-cover .cover-title h1{font-size:clamp(50px,7vw,110px)}
+/* Texte tapé par le visiteur : un mot sans fin se coupe au lieu d'élargir la page */
+.lire,.erreur{overflow-wrap:anywhere}
+/* Nom long : la largeur de son mot le plus large (classe n12 à n30, posée par le serveur) règle la taille du titre */
+.nom-long{container-type:inline-size}
+.nom-long h1{overflow-wrap:anywhere}
+.n12{--n:12}.n13{--n:13}.n14{--n:14}.n15{--n:15}.n16{--n:16}.n17{--n:17}.n18{--n:18}.n19{--n:19}.n20{--n:20}.n21{--n:21}.n22{--n:22}.n23{--n:23}.n24{--n:24}.n25{--n:25}.n26{--n:26}.n27{--n:27}.n28{--n:28}.n29{--n:29}.n30{--n:30}
+@supports (width:1cqi){.profil-cover .nom-long h1{font-size:max(22px,min(clamp(50px,7vw,110px),calc(200cqi / var(--n))))}}
 .profil-cover .actions{margin:20px 0 0}
 .pastille b{font:700 34px/1 var(--display)}
 .pastille span{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em}

@@ -145,7 +145,7 @@ pub fn page_profil(p: &Profil, d: &Donnees, periode: Periode, position: Option<u
         section.sheet.cover.profil-cover {
             div.cover-left {
                 div.cover-issue { span { "@" (p.login) } span.slash {} span { @match periode { Periode::Annee(a) => { (crate::langue::t("Année ", "Year ")) (a) }, Periode::Total => (crate::langue::t("Depuis le début", "All time")) } } }
-                div.cover-title {
+                div class={ "cover-title" (classe_nom(&nom)) } {
                     h1 { span { (nom) } }
                     span.turn { (t.archetype.titre().to_lowercase()) }
                 }
@@ -457,4 +457,31 @@ pub fn page_comparer(p: &Profil, annees: &[i32], c: Option<&Comparaison>) -> Str
             }
         },
     )
+}
+
+/// Classes d'un nom trop long pour la taille normale du titre : « n16 » donne la largeur de son mot le plus large, en demi-tailles de police.
+fn classe_nom(nom: &str) -> String {
+    // largeurs mesurées des capitales de Space Grotesk, en centièmes de la taille de police
+    let largeur = |mot: &str| {
+        mot.trim_end().to_uppercase().chars().map(|c| match c { 'I' | '\'' => 18, '-' => 35, 'E' | 'F' | 'J' | 'L' | 'P' | 'S' | 'T' | 'Z' => 51, 'M' | 'W' => 81, _ => 59 }).sum::<usize>()
+    };
+    match nom.split_inclusive([' ', '-']).map(largeur).max() {
+        Some(l) if l > 560 => format!(" nom-long n{}", l.div_ceil(50).min(30)),
+        _ => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn un_nom_long_regle_la_taille_du_titre() {
+        for court in ["Arthur Puechberty", "octocat", "Jean-Christophe Le Bihan", ""] {
+            assert_eq!(classe_nom(court), "", "{court}");
+        }
+        assert_eq!(classe_nom("Marie-Christine De La Rochefoucauld-Montmorency"), " nom-long n16");
+        assert_eq!(classe_nom("Anne Christodoulou"), " nom-long n15");
+        assert_eq!(classe_nom(&"m".repeat(39)), " nom-long n30");
+    }
 }
