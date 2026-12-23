@@ -146,7 +146,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
-                script defer src="/_a/v.js" data-website-id="79edec07-94ee-460b-aac0-96d7eadffd69" data-domains="devstats.arthurp.fr" {}
+                script async src="/_a/v.js" {}
                 title { (titre_page) }
                 meta name="robots" content="noindex";
                 meta name="description" content=(crate::langue::t("Le GitHub Wrapped, à partager.", "The GitHub Wrapped, to share."));
