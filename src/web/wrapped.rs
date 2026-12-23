@@ -125,6 +125,15 @@ pub fn ecrans(p: &Profil, t: &Tableau, precedente: Option<&Tableau>, periode: Pe
     v
 }
 
+/// Classes du grand chiffre : « n8 » donne la longueur à faire tenir sur une ligne, pour ne jamais couper un mot en deux.
+/// Un texte court tient entier sur sa ligne ; un texte long (« long ») passe à la ligne entre les mots. Une capitale ou un chiffre compte pour 1,2 lettre.
+fn classes_chiffre(v: &str) -> String {
+    let largeur = |m: &str| m.chars().map(|c| if c.is_uppercase() || c.is_ascii_digit() { 6 } else { 5 }).sum::<usize>().div_ceil(5);
+    let court = v.chars().count() <= 9;
+    let n = if court { largeur(v) } else { v.split([' ', '-']).map(largeur).max().unwrap_or(0) };
+    format!("e-chiffre n{}{}", n.clamp(3, 20), if court { "" } else { " long" })
+}
+
 pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> String {
     let base = format!("{}/u/{}", crate::langue::p(), p.login);
     let c = cle(periode);
@@ -160,7 +169,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
                             div.ecran-corps {
                                 p.e-surtitre { (e.surtitre) }
                                 @if let Some(c) = &e.chiffre {
-                                    p class={"e-chiffre" @if c.chars().count() > 9 { " long" }} { (c) }
+                                    p class=(classes_chiffre(c)) { (c) }
                                 }
                                 @if !e.texte.is_empty() { p.e-texte { (e.texte) } }
                                 @if let Some(d) = &e.detail { p.e-detail { (d) } }
@@ -186,7 +195,7 @@ pub fn page(p: &Profil, ecrans: &[Ecran], periode: Periode, cartes: &[&str]) -> 
             }
         }
     };
-    corps.into_string()
+    crate::langue::insecables(&corps.into_string())
 }
 
 pub fn libelle_carte(k: &str) -> &'static str {
@@ -200,5 +209,26 @@ pub fn libelle_carte(k: &str) -> &'static str {
         "annee" => crate::langue::t("année", "year"),
         "chaleur" => crate::langue::t("calendrier", "calendar"),
         _ => crate::langue::t("carte", "card"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn le_mot_le_plus_long_regle_la_taille() {
+        for (texte, classes) in [
+            ("17", "e-chiffre n3"),
+            ("Rust", "e-chiffre n5"),
+            ("vendredi", "e-chiffre n8"),
+            ("2023", "e-chiffre n5"),
+            ("top 46 %", "e-chiffre n9"),
+            ("OSIRIS HABITABLE", "e-chiffre n11 long"),
+            ("Bassin d'Arcachon", "e-chiffre n11 long"),
+            ("Anticonstitutionnellement", "e-chiffre n20 long"),
+        ] {
+            assert_eq!(classes_chiffre(texte), classes, "{texte}");
+        }
     }
 }

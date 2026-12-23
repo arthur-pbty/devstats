@@ -119,3 +119,55 @@ pub async fn middleware(mut req: Request, next: Next) -> Response {
     }
     r
 }
+
+/// Espace insécable avant « ? ! ; : » % € · » et après « « », pour qu'une ligne ne commence jamais par un signe seul.
+/// Vaut pour les deux langues : les pages anglaises citent aussi des textes français.
+/// Seul le texte change : les balises, les scripts et le code restent tels quels.
+pub fn insecables(html: &str) -> String {
+    let mut sortie = String::with_capacity(html.len() + html.len() / 50);
+    let mut reste = html;
+    while let Some(i) = reste.find('<') {
+        texte_insecable(&reste[..i], &mut sortie);
+        reste = &reste[i..];
+        let bloc = ["script", "style", "pre", "code", "textarea"]
+            .into_iter()
+            .find(|b| reste[1..].strip_prefix(b).is_some_and(|r| r.starts_with([' ', '>'])));
+        // Un bloc de script ou de code est copié jusqu'à sa balise de fin, une balise ordinaire jusqu'à son « > ».
+        let fin = bloc.and_then(|b| reste.find(&format!("</{b}>"))).or_else(|| reste.find('>').map(|f| f + 1)).unwrap_or(reste.len());
+        sortie.push_str(&reste[..fin]);
+        reste = &reste[fin..];
+    }
+    texte_insecable(reste, &mut sortie);
+    sortie
+}
+
+fn texte_insecable(texte: &str, sortie: &mut String) {
+    let mut lettres = texte.chars().peekable();
+    let mut avant = ' ';
+    while let Some(c) = lettres.next() {
+        let colle = c == ' ' && (avant == '«' || lettres.peek().is_some_and(|s| "?!;:»%€·".contains(*s)));
+        sortie.push(if colle { '\u{a0}' } else { c });
+        avant = c;
+    }
+}
+
+#[cfg(test)]
+mod tests_typographie {
+    use super::insecables;
+
+    #[test]
+    fn espace_insecable_avant_les_signes_doubles() {
+        let i = "\u{a0}";
+        assert_eq!(insecables("<p>On en parle ? Oui ! 15 % : « ici »</p>"), format!("<p>On en parle{i}? Oui{i}! 15{i}%{i}: «{i}ici{i}»</p>"));
+        assert_eq!(insecables("<p>Voile · Rust · Linux</p>"), format!("<p>Voile{i}· Rust{i}· Linux</p>"));
+    }
+
+    #[test]
+    fn balises_scripts_et_code_intacts() {
+        for html in [r#"<a title="Quoi ?" href="/x">a</a>"#, "<script>a ? b : c</script>", "<pre>a ? b</pre>", "<p><code>x : y</code></p>", "<style>a :hover{}</style>", "a < b"] {
+            assert_eq!(insecables(html), html);
+        }
+        assert_eq!(insecables("<codes>a ?</codes>"), "<codes>a\u{a0}?</codes>");
+        assert_eq!(insecables(r#"<script async src="/a.js"></script><p>Mesure : rien</p>"#), "<script async src=\"/a.js\"></script><p>Mesure\u{a0}: rien</p>");
+    }
+}

@@ -21,7 +21,7 @@ h3{font-size:1.2rem;margin-top:1.5em}
 .serif{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;letter-spacing:-.05em}
 
 /* Barre du haut (celle du portfolio) */
-.topbar{position:sticky;top:0;z-index:80;height:63px;background:#f8f7f2ec;backdrop-filter:blur(12px);border-bottom:1px solid #242b311f;display:flex;align-items:center;gap:20px;padding:0 clamp(18px,4vw,65px);font-size:13px}
+.topbar{position:sticky;top:0;z-index:80;min-height:63px;background:#f8f7f2ec;backdrop-filter:blur(12px);border-bottom:1px solid #242b311f;display:flex;align-items:center;gap:20px;padding:0 clamp(18px,4vw,65px);font-size:13px}
 .brand{font:700 18px var(--display);text-transform:uppercase;letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
 .brand b{color:var(--blue)}
 .brand-outil{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;text-decoration:none;opacity:.7;margin-left:-10px;white-space:nowrap}
@@ -184,7 +184,7 @@ h3{font-size:1.2rem;margin-top:1.5em}
   .cover-title .turn{white-space:normal;font-size:28px}
   .page-meta{left:22px;right:22px;bottom:20px}
   .title-row{flex-direction:column;align-items:start;padding:34px 0 22px}
-  .topbar{height:58px;padding:0 15px;gap:12px}
+  .topbar{min-height:58px;padding:0 15px;gap:12px}
   .topbar nav{display:none}
   .brand-outil{margin-left:-4px}
   .topbar-actions{margin-left:auto}
@@ -255,3 +255,15 @@ h3{font-size:1.2rem;margin-top:1.5em}
   .legal h1,.legal .title-row h1{font-size:clamp(28px,9.6vw,38px)}
 }
 @media screen{.index-mark,.page-meta span:last-child{white-space:nowrap}}
+@media (max-width:480px){.legal h1,.legal .title-row h1{font-size:clamp(28px,9.2vw,44px)}}
+.legal li,.legal p{overflow-wrap:anywhere}
+
+/* Texte agrandi (accessibilité) : l'en-tête et le message de langue passent à la ligne au lieu de sortir de l'écran */
+@media screen{
+  .topbar{flex-wrap:wrap;align-content:center;row-gap:0}
+  .topbar nav a{white-space:nowrap}
+  .topbar-actions{flex-wrap:wrap;justify-content:flex-end}
+  .lang-hint a{white-space:normal}
+  .legal h1{overflow-wrap:anywhere}
+  .chiffre span{overflow-wrap:anywhere}
+}

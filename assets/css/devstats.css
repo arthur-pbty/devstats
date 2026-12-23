@@ -19,6 +19,7 @@
 @media (prefers-reduced-motion:reduce){.voile-anim{animation:none}}
 .attente .message{max-width:720px;margin:auto}
 .attente .message .bandeau{justify-content:center}
+@media (max-width:600px){.attente .message{padding:56px 0 64px}}
 
 /* Couverture du profil */
 .profil-cover .cover-title h1{font-size:clamp(50px,7vw,110px)}

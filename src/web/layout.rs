@@ -46,7 +46,7 @@ pub fn page(p: Page, corps: Markup) -> String {
     };
     let (chemin_fr, chemin_en) = crate::langue::alterne(&fr);
     let (ici, autre) = if en() { (chemin_en.clone(), chemin_fr.clone()) } else { (chemin_fr.clone(), chemin_en.clone()) };
-    html! {
+    let doc = html! {
         (DOCTYPE)
         html lang=(t("fr", "en")) {
             head {
@@ -112,8 +112,8 @@ pub fn page(p: Page, corps: Markup) -> String {
                 @for s in p.scripts { script src=(url(s)) {} }
             }
         }
-    }
-    .into_string()
+    };
+    crate::langue::insecables(&doc.into_string())
 }
 
 /// Page simple (erreur, information) : un titre et un paragraphe.
