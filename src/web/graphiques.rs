@@ -114,12 +114,17 @@ pub fn barres(titre: &str, noms: &[String], series: &[(&str, Vec<f64>)], format:
     let large = (0.7 / n / k).min(0.064);
     let centre = |i: usize| (i as f64 + 0.5) / n;
     let mut svg = format!(r#"<svg class="graphe" role="img" aria-label="{}"><line class="base" x1="0" x2="100%" y1="100%" y2="100%"/>"#, echapper(titre));
+    let vide = series.iter().all(|(_, v)| v.iter().all(|x| *x <= 0.0));
     let mut boites = Vec::new();
     let mut valeurs = Vec::new();
     for (i, nom) in noms.iter().enumerate() {
         for (s, (serie, v)) in series.iter().enumerate() {
             let val = v.get(i).copied().unwrap_or(0.0);
             if val <= 0.0 {
+                // tout vaut zéro : on l'écrit, sinon le graphique a l'air en panne
+                if vide && s == 0 {
+                    valeurs.push((val, Texte::centre(centre(i), 1.0, "0"), format(0.0)));
+                }
                 continue;
             }
             let x = centre(i) + large * (s as f64 + 0.5 - k / 2.0);
@@ -285,6 +290,14 @@ mod tests {
         }
         // tout est écrit sur un ordinateur
         assert_eq!(v(&heures, 1230.0).len(), textes(&heures).len());
+    }
+
+    #[test]
+    fn zero_partout_s_ecrit() {
+        let entier = |v: f64| format!("{v:.0}");
+        let valeurs = |v: Vec<f64>| textes(&barres("Essai", &annees(2025, 2026), &[("A", v.clone()), ("B", v)], &entier).into_string()).into_iter().filter(|t| t.0.starts_with("valeur")).map(|t| t.5).collect::<Vec<_>>();
+        assert_eq!(valeurs(vec![0.0, 0.0]), ["0", "0"]);
+        assert_eq!(valeurs(vec![0.0, 3.0]), ["3", "3"]);
     }
 
     #[test]
