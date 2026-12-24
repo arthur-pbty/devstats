@@ -145,7 +145,7 @@ pub fn page_profil(p: &Profil, d: &Donnees, periode: Periode, position: Option<u
         section.sheet.cover.profil-cover {
             div.cover-left {
                 div.cover-issue { span { "@" (p.login) } span.slash {} span { @match periode { Periode::Annee(a) => { (crate::langue::t("Année ", "Year ")) (a) }, Periode::Total => (crate::langue::t("Depuis le début", "All time")) } } }
-                div class={ "cover-title" (classe_nom(&nom)) } {
+                div class={ "cover-title" (classe_nom(nom)) } {
                     h1 { span { (nom) } }
                     span.turn { (t.archetype.titre().to_lowercase()) }
                 }
@@ -206,7 +206,7 @@ fn generales(t: &Tableau, d: &Donnees, annee_vue: Option<i32>, periode: Periode)
     let g = &t.generales;
     feuille("generales", "fond-papier", crate::langue::t("Statistiques générales", "Overview"), "01", html! { (crate::langue::t("En chiffres", "In numbers")) }, crate::langue::t("L'essentiel de ton activité publique.", "The essentials of your public activity."), html! {
         div.chiffres {
-            (chiffre(milliers(g.contributions as u64), "Contributions", (g.privees > 0).then(|| if crate::langue::en() { format!("including {} private", milliers(g.privees as u64)) } else { format!("dont {} privées", milliers(g.privees as u64)) })))
+            (chiffre(milliers(g.contributions as u64), "Contributions", (g.privees > 0).then(|| if crate::langue::en() { format!("including {} private", milliers(g.privees as u64)) } else { format!("dont {}", pluriel(g.privees, "privée", "privées")) })))
             (chiffre(milliers(g.commits as u64), "Commits", None))
             @match (g.prs_ouvertes, g.prs_fusionnees) {
                 (Some(o), Some(f)) => (chiffre(milliers((o + f) as u64), "Pull requests", Some(if crate::langue::en() { format!("{} merged · {} still open", milliers(f as u64), milliers(o as u64)) } else { format!("{} fusionnées · {} encore ouvertes", milliers(f as u64), milliers(o as u64)) }))),
