@@ -255,6 +255,7 @@ h3{font-size:1.2rem;margin-top:1.5em}
   .legal h1,.legal .title-row h1{font-size:clamp(28px,9.6vw,38px)}
 }
 @media screen{.index-mark,.page-meta span:last-child{white-space:nowrap}}
+@media screen{.section-top{gap:16px}.section-top .kicker{text-wrap:balance}}
 @media (max-width:480px){.legal h1,.legal .title-row h1{font-size:clamp(28px,9.2vw,44px)}}
 .legal li,.legal p{overflow-wrap:anywhere}
 
